@@ -3,6 +3,7 @@ import TitleBar from './components/TitleBar';
 import Sidebar from './components/Sidebar';
 import UpdateToast from './components/UpdateToast';
 import AchievementToast from './components/AchievementToast';
+import Splash from './components/Splash';
 import { checkAchievements } from './lib/achievements';
 import Dashboard from './pages/Dashboard';
 import InProgressPage from './pages/InProgress';
@@ -60,16 +61,20 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-dark-950">
+    <div className="h-screen flex flex-col bg-dark-950 font-sans text-dark-100">
       <TitleBar />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar activeSection={activeSection} onSectionChange={setActiveSection} />
-        <main className="flex-1 overflow-hidden">
-          {renderContent()}
+        <main className="flex-1 overflow-hidden app-bg">
+          {/* A chave remonta a tela ao navegar: as janelas abrem em cascata (movimento só por ação) */}
+          <div key={activeSection} className="page-enter h-full">
+            {renderContent()}
+          </div>
         </main>
       </div>
       <UpdateToast />
       <AchievementToast onOpen={() => setActiveSection('achievements')} />
+      <Splash />
     </div>
   );
 }

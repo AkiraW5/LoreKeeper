@@ -26,6 +26,9 @@
     "sql.js": "^1.17.0"
   },
   "devDependencies": {
+    "@fontsource/doto": "^5.3.0",
+    "@fontsource/hind": "^5.3.0",
+    "@fontsource/m-plus-rounded-1c": "^5.3.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/react": "^19.3.2",
     "@types/react-dom": "^19.3.0",

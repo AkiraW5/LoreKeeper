@@ -80,7 +80,7 @@ export default function AchievementToast({ onOpen }: { onOpen: () => void }) {
             {current.icon}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-yellow-300/90 flex items-center gap-1">
+            <p className="text-xs font-display font-extrabold text-yellow-300/90 flex items-center gap-1">
               <Trophy size={10} /> Conquista desbloqueada
               {queue.length > 1 && <span className="tracking-normal normal-case text-dark-400">· +{queue.length - 1}</span>}
             </p>

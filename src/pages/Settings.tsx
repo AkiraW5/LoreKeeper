@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
   Settings, FolderOpen, HardDrive, Cloud, RotateCcw, Key, Eye, EyeOff, CheckCircle,
-  Gamepad2, Film, BookOpen, ExternalLink, Sparkles, ShieldCheck, RefreshCw, Loader2, Volume2, VolumeX, Trophy,
+  Gamepad2, Film, BookOpen, ExternalLink, Sparkles, ShieldCheck, RefreshCw, Loader2, Volume2, VolumeX, Trophy, Sun, Moon, Palette, Power,
 } from 'lucide-react';
+import AppMark from '../components/AppMark';
+import { getTheme, onThemeChange, setTheme, isSplashEnabled, setSplashEnabled, type ThemeMode } from '../lib/theme';
 import { version } from '../../package.json';
 import { SOUND_KEY } from '../components/AchievementToast';
 
@@ -83,6 +85,10 @@ export default function SettingsPage() {
   const [justSaved, setJustSaved] = useState<string | null>(null);
   const [updateCheck, setUpdateCheck] = useState<UpdateCheckResult | 'checking' | null>(null);
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem(SOUND_KEY) !== 'off');
+  const [theme, setThemeState] = useState<ThemeMode>(getTheme);
+  const [splashOn, setSplashOn] = useState(isSplashEnabled);
+  useEffect(() => onThemeChange(setThemeState), []);
+  const toggleSplash = () => { setSplashEnabled(!splashOn); setSplashOn(!splashOn); };
 
   useEffect(() => {
     loadSettings();
@@ -170,7 +176,7 @@ export default function SettingsPage() {
         <div className="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-accent-500/10 blur-3xl" />
         <div className="relative z-10 px-6 py-7 md:px-8 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="text-xs uppercase tracking-[0.25em] text-dark-300 flex items-center gap-2">
+            <p className="text-sm font-display font-extrabold  text-dark-300 flex items-center gap-2">
               <Settings size={13} /> Configurações
             </p>
             <h1 className="mt-2 text-3xl md:text-4xl font-black text-dark-50">Seu LoreKeeper, do seu jeito</h1>
@@ -179,11 +185,11 @@ export default function SettingsPage() {
           <div className="flex gap-3">
             <div className="px-4 py-3 rounded-xl bg-dark-950/50 border border-dark-700/60 text-center min-w-[96px]">
               <p className="text-2xl font-bold text-dark-50">{activeSources}/3</p>
-              <p className="text-[10px] uppercase tracking-wide text-dark-400">Fontes ativas</p>
+              <p className="text-xs font-display font-extrabold text-dark-400">Fontes ativas</p>
             </div>
             <div className="px-4 py-3 rounded-xl bg-dark-950/50 border border-dark-700/60 text-center min-w-[96px]">
               <p className="text-2xl font-bold text-gradient">v{version}</p>
-              <p className="text-[10px] uppercase tracking-wide text-dark-400">Versão</p>
+              <p className="text-xs font-display font-extrabold text-dark-400">Versão</p>
             </div>
           </div>
         </div>
@@ -314,7 +320,7 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <label className="text-xs font-medium text-dark-400 uppercase tracking-wide">Caminho atual</label>
+            <label className="text-sm font-display font-extrabold text-dark-400 ">Caminho atual</label>
             <p className="text-xs text-dark-200 mt-1 mb-4 bg-dark-900 px-3 py-2 rounded-lg border border-dark-600 font-mono break-all">
               {dbPath || 'Carregando...'}
             </p>
@@ -364,9 +370,7 @@ export default function SettingsPage() {
           {/* App Info */}
           <section className="stat-card">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-lg bg-purple-500/15 flex items-center justify-center">
-                <span className="text-lg">📖</span>
-              </div>
+              <AppMark size={40} />
               <div>
                 <h2 className="text-lg font-semibold text-dark-100">LoreKeeper</h2>
                 <p className="text-xs text-dark-400">Versão {version}</p>
@@ -375,7 +379,7 @@ export default function SettingsPage() {
             <p className="text-xs text-dark-400 mb-4">
               Rastreador pessoal de mídias: Jogos, Filmes, Séries, Animes, Mangás e Livros.
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-[1fr_auto] gap-2">
               <button
                 onClick={checkForUpdates}
                 disabled={updateCheck === 'checking'}
@@ -407,6 +411,47 @@ export default function SettingsPage() {
                   : UPDATE_MESSAGES[updateCheck.status]}
               </div>
             )}
+          </section>
+
+          {/* Appearance */}
+          <section className="stat-card">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-lg bg-accent-500/15 flex items-center justify-center">
+                <Palette size={20} className="text-accent-400" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-dark-100">Aparência</h2>
+                <p className="text-xs text-dark-400">Modo de cor e tela de abertura</p>
+              </div>
+            </div>
+            <div role="radiogroup" aria-label="Modo de cor" className="grid grid-cols-2 gap-2 mb-3">
+              {([['day', 'Dia', Sun], ['night', 'Noite', Moon]] as const).map(([mode, label, Icon]) => (
+                <button
+                  key={mode}
+                  role="radio"
+                  aria-checked={theme === mode}
+                  onClick={() => setTheme(mode)}
+                  className={theme === mode ? 'btn-primary flex items-center justify-center gap-2 text-sm' : 'btn-secondary flex items-center justify-center gap-2 text-sm'}
+                >
+                  <Icon size={15} />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={toggleSplash}
+              role="switch"
+              aria-checked={splashOn}
+              className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-dark-900/50 border border-dark-700/60 hover:border-dark-600 transition-colors"
+            >
+              <span className="flex items-center gap-2 text-sm text-dark-200">
+                <Power size={16} className={splashOn ? 'text-accent-400' : 'text-dark-500'} />
+                Tela de abertura
+              </span>
+              <span className={`relative w-9 h-5 rounded-full transition-colors ${splashOn ? 'bg-accent-500' : 'bg-dark-600'}`}>
+                <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${splashOn ? 'left-[18px]' : 'left-0.5'}`} />
+              </span>
+            </button>
           </section>
 
           {/* Notifications */}

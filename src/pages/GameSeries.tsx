@@ -357,7 +357,7 @@ export default function GameSeriesPage() {
                     <div className="mt-4 space-y-3">
                       {mainEntries.length > 0 && (
                         <div>
-                          <p className="text-[10px] uppercase tracking-wider text-dark-400 font-semibold mb-2">Série Principal</p>
+                          <p className="text-xs font-display font-extrabold text-dark-400 font-semibold mb-2">Série Principal</p>
                           <div className="flex items-center gap-2 overflow-x-auto pb-2">
                             {mainEntries.map((entry: any, idx: number) => (
                               <React.Fragment key={entry.id}>
@@ -378,7 +378,7 @@ export default function GameSeriesPage() {
 
                       {spinoffEntries.length > 0 && (
                         <div>
-                          <p className="text-[10px] uppercase tracking-wider text-dark-400 font-semibold mb-2">Spin-offs</p>
+                          <p className="text-xs font-display font-extrabold text-dark-400 font-semibold mb-2">Spin-offs</p>
                           <div className="flex items-center gap-2 overflow-x-auto pb-2">
                             {spinoffEntries.map((entry: any, idx: number) => (
                               <React.Fragment key={entry.id}>

@@ -8,10 +8,10 @@ const MONTHS_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 's
 type ChallengeType = 'volume' | 'time' | 'variety' | 'quality';
 
 const TYPE_META: Record<ChallengeType, { label: string; icon: React.ReactNode; color: string; desc: string }> = {
-  volume: { label: 'Volume', icon: <Layers size={16} />, color: '#22c55e', desc: 'Quantidade concluída no ano' },
-  time: { label: 'Tempo & Esforço', icon: <Clock size={16} />, color: '#3b82f6', desc: 'Horas e páginas acumuladas' },
-  variety: { label: 'Variedade', icon: <Compass size={16} />, color: '#a855f7', desc: 'Saia da zona de conforto' },
-  quality: { label: 'Qualidade & Desafio', icon: <Award size={16} />, color: '#f59e0b', desc: 'Para os hardcore' },
+  volume: { label: 'Volume', icon: <Layers size={16} />, color: '#48c6f0', desc: 'Quantidade concluída no ano' },
+  time: { label: 'Tempo & Esforço', icon: <Clock size={16} />, color: '#1683d8', desc: 'Horas e páginas acumuladas' },
+  variety: { label: 'Variedade', icon: <Compass size={16} />, color: '#0b62b3', desc: 'Saia da zona de conforto' },
+  quality: { label: 'Qualidade & Desafio', icon: <Award size={16} />, color: '#ffb42e', desc: 'Para os hardcore' },
 };
 
 interface ChallengeDef {
@@ -79,7 +79,7 @@ function Ring({ pct, color, size = 72, stroke = 6 }: { pct: number; color: strin
   const offset = c * (1 - Math.min(1, pct / 100));
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0 -rotate-90">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#2a2a30" strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--lk-700)" strokeWidth={stroke} />
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
         strokeDasharray={c} strokeDashoffset={offset} style={{ transition: 'stroke-dashoffset 700ms ease' }} />
     </svg>
@@ -187,20 +187,20 @@ export default function ChallengePage() {
   return (
     <div className="p-6 h-full overflow-y-auto space-y-6">
       {/* Hero com anel geral */}
-      <section className="rounded-3xl border border-dark-700/60 bg-dark-900/70 p-6 relative overflow-hidden">
+      <section className="stat-card !p-6 relative overflow-hidden">
         <div className="absolute -top-20 -right-16 w-56 h-56 rounded-full bg-accent-500/10 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-12 w-56 h-56 rounded-full bg-purple-500/10 blur-3xl pointer-events-none" />
         <div className="relative flex flex-wrap items-center justify-between gap-6">
           <div className="flex items-center gap-5">
             <div className="relative">
-              <Ring pct={summary.pct} color="#6366f1" size={88} stroke={7} />
+              <Ring pct={summary.pct} color="#1683d8" size={88} stroke={7} />
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-lg font-black text-dark-100 leading-none">{summary.done}</span>
                 <span className="text-[9px] text-dark-400">de {summary.total}</span>
               </div>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.25em] text-dark-400 flex items-center gap-2"><Flag size={13} /> Quadro de Desafios</p>
+              <p className="text-sm font-display font-extrabold  text-dark-400 flex items-center gap-2"><Flag size={13} /> Quadro de Desafios</p>
               <h1 className="mt-1 text-2xl md:text-3xl font-bold text-dark-100">Desafio <span className="text-gradient">{year}</span></h1>
               <p className="mt-1 text-dark-300 text-sm flex items-center gap-1.5">
                 <Sparkles size={13} className="text-yellow-400" />
@@ -243,11 +243,11 @@ export default function ChallengePage() {
                   <div key={ch.key}
                     className="rounded-2xl border p-4 flex items-center gap-4 transition-all hover:shadow-lg"
                     style={{
-                      borderColor: done ? '#22c55e66' : `${meta.color}2e`,
-                      background: done ? 'linear-gradient(135deg, #22c55e16, transparent 70%)' : `linear-gradient(135deg, ${meta.color}0f, transparent 70%)`,
+                      borderColor: done ? '#48c6f066' : `${meta.color}2e`,
+                      background: done ? 'linear-gradient(135deg, #48c6f016, transparent 70%)' : `linear-gradient(135deg, ${meta.color}0f, transparent 70%)`,
                     }}>
                     <div className="relative">
-                      <Ring pct={pct} color={done ? '#22c55e' : meta.color} />
+                      <Ring pct={pct} color={done ? '#48c6f0' : meta.color} />
                       <div className="absolute inset-0 flex items-center justify-center text-lg">{ch.emoji}</div>
                     </div>
                     <div className="min-w-0 flex-1">

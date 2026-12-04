@@ -111,10 +111,10 @@ export default function InProgressPage() {
   return (
     <div className="p-6 h-full overflow-y-auto space-y-6">
       {/* Hero */}
-      <section className="rounded-3xl border border-dark-700/60 bg-dark-900/70 p-6 relative overflow-hidden">
+      <section className="stat-card !p-6 relative overflow-hidden">
         <div className="absolute -top-20 -right-16 w-56 h-56 rounded-full bg-accent-500/10 blur-3xl pointer-events-none" />
         <div className="relative">
-          <p className="text-xs uppercase tracking-[0.25em] text-dark-400 flex items-center gap-2">
+          <p className="text-sm font-display font-extrabold  text-dark-400 flex items-center gap-2">
             <Activity size={13} /> Em Andamento
           </p>
           <h1 className="mt-2 text-2xl md:text-3xl font-bold text-dark-100">
@@ -142,7 +142,7 @@ export default function InProgressPage() {
               ? <img src={highlight.cover_url} alt="" className="w-28 h-40 object-cover rounded-xl shrink-0 shadow-xl shadow-black/40" />
               : <div className="w-28 h-40 rounded-xl shrink-0 bg-dark-700 flex items-center justify-center text-4xl">{highlight.config.emoji}</div>}
             <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-accent-400">
+              <span className="inline-flex items-center gap-1.5 text-xs font-display font-extrabold text-accent-400">
                 <Flame size={12} /> Quase lá • {highlight.config.kind}
               </span>
               <h2 className="text-2xl font-bold text-dark-100 mt-1 line-clamp-2">{highlight.title}</h2>
@@ -167,7 +167,7 @@ export default function InProgressPage() {
       {/* Jogos em andamento */}
       {playingGames.length > 0 && (
         <section>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-dark-400 mb-2.5 flex items-center gap-1.5">
+          <p className="text-xs font-display font-extrabold text-dark-400 mb-2.5 flex items-center gap-1.5">
             <Gamepad2 size={13} className="text-accent-400" /> Jogando agora
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -192,7 +192,7 @@ export default function InProgressPage() {
       {/* Mídia episódica / leitura, por tipo */}
       {grouped.map(({ cfg, list }) => (
         <section key={cfg.table}>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-dark-400 mb-2.5 flex items-center gap-1.5">
+          <p className="text-xs font-display font-extrabold text-dark-400 mb-2.5 flex items-center gap-1.5">
             <span className={cfg.ring}>{cfg.icon}</span> {cfg.kind} • {cfg.emoji}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">

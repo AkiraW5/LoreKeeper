@@ -215,7 +215,7 @@ export default function GameBacklogPage() {
         {nextToPlay.length > 0 && (
           <section className="mb-5">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-semibold text-dark-200 uppercase tracking-wider">Próximo a Jogar</h2>
+              <h2 className="text-sm font-display font-extrabold text-dark-200">Próximo a Jogar</h2>
               <p className="text-xs text-dark-400">Top {nextToPlay.length} da fila</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">

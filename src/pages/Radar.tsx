@@ -87,40 +87,40 @@ function build(games: any[], backlog: any[]): RadarData {
 
   // ---------- PERFIL ----------
   const profile: Card[] = [];
-  if (favG) profile.push({ icon: <Heart size={18} />, color: '#ec4899', title: 'Gênero favorito', value: favG[0], message: `${favG[1].count} jogos (${Math.round(favG[1].count / total * 100)}% do total).` });
-  if (favP) profile.push({ icon: <Gamepad2 size={18} />, color: '#22c55e', title: 'Plataforma da casa', value: favP[0], message: `${favP[1].count} jogos zerados aqui.` });
-  if (total > 0) profile.push({ icon: <Swords size={18} />, color: '#ef4444', title: 'Perfil de dificuldade', value: `${aaaPct}%`, message: aaaPct >= 40 ? 'Você vive no hard mode — AA/AAA dominam.' : aaaPct >= 15 ? 'Curte um desafio na medida certa.' : 'Prefere uma jornada mais tranquila.' });
-  if (ratingN > 0) profile.push({ icon: <Star size={18} />, color: '#eab308', title: 'Como você avalia', value: avgRating.toFixed(1), message: avgRating >= 8.5 ? 'Coração mole: você é generoso com as notas.' : avgRating >= 6.5 ? 'Crítico equilibrado.' : 'Exigente — difícil te impressionar.' });
-  if (total > 0) profile.push({ icon: <Gauge size={18} />, color: '#3b82f6', title: 'Seu ritmo', value: `${pace.toFixed(1)}/mês`, message: `Cerca de ${pace.toFixed(1)} jogos por mês ativo.` });
-  if (total > 0) profile.push({ icon: <Hourglass size={18} />, color: '#a855f7', title: 'Tipo de jogador', value: avgHours >= 40 ? 'Maratonista' : avgHours >= 15 ? 'Equilibrado' : 'Direto ao ponto', message: `Média de ${avgHours.toFixed(0)}h por jogo.` });
+  if (favG) profile.push({ icon: <Heart size={18} />, color: '#5cc4f7', title: 'Gênero favorito', value: favG[0], message: `${favG[1].count} jogos (${Math.round(favG[1].count / total * 100)}% do total).` });
+  if (favP) profile.push({ icon: <Gamepad2 size={18} />, color: '#48c6f0', title: 'Plataforma da casa', value: favP[0], message: `${favP[1].count} jogos zerados aqui.` });
+  if (total > 0) profile.push({ icon: <Swords size={18} />, color: '#2a9fea', title: 'Perfil de dificuldade', value: `${aaaPct}%`, message: aaaPct >= 40 ? 'Você vive no hard mode — AA/AAA dominam.' : aaaPct >= 15 ? 'Curte um desafio na medida certa.' : 'Prefere uma jornada mais tranquila.' });
+  if (ratingN > 0) profile.push({ icon: <Star size={18} />, color: '#ffb42e', title: 'Como você avalia', value: avgRating.toFixed(1), message: avgRating >= 8.5 ? 'Coração mole: você é generoso com as notas.' : avgRating >= 6.5 ? 'Crítico equilibrado.' : 'Exigente — difícil te impressionar.' });
+  if (total > 0) profile.push({ icon: <Gauge size={18} />, color: '#1683d8', title: 'Seu ritmo', value: `${pace.toFixed(1)}/mês`, message: `Cerca de ${pace.toFixed(1)} jogos por mês ativo.` });
+  if (total > 0) profile.push({ icon: <Hourglass size={18} />, color: '#0b62b3', title: 'Tipo de jogador', value: avgHours >= 40 ? 'Maratonista' : avgHours >= 15 ? 'Equilibrado' : 'Direto ao ponto', message: `Média de ${avgHours.toFixed(0)}h por jogo.` });
 
   // ---------- SUGESTÕES ----------
   const suggestions: Card[] = [];
   const neglP = [...platStat.entries()].filter(([, s]) => s.count >= 2 && s.last > 0).sort((a, b) => a[1].last - b[1].last)[0];
-  if (neglP && monthsAgo(neglP[1].last) >= 3) suggestions.push({ icon: <Clock size={18} />, color: '#3b82f6', title: 'Bate uma saudade?', message: `Faz ${monthsAgo(neglP[1].last)} meses que você não zera nada no ${neglP[0]}. Que tal voltar?` });
+  if (neglP && monthsAgo(neglP[1].last) >= 3) suggestions.push({ icon: <Clock size={18} />, color: '#1683d8', title: 'Bate uma saudade?', message: `Faz ${monthsAgo(neglP[1].last)} meses que você não zera nada no ${neglP[0]}. Que tal voltar?` });
 
   const neglG = [...genreStat.entries()].filter(([, s]) => s.count >= 2 && s.last > 0).sort((a, b) => a[1].last - b[1].last)[0];
-  if (neglG && monthsAgo(neglG[1].last) >= 4 && (!favG || neglG[0] !== favG[0])) suggestions.push({ icon: <RotateCcw size={18} />, color: '#a855f7', title: 'Resgate um gênero', message: `Seu último ${neglG[0]} foi há ${monthsAgo(neglG[1].last)} meses. Bora revisitar?` });
+  if (neglG && monthsAgo(neglG[1].last) >= 4 && (!favG || neglG[0] !== favG[0])) suggestions.push({ icon: <RotateCcw size={18} />, color: '#0b62b3', title: 'Resgate um gênero', message: `Seu último ${neglG[0]} foi há ${monthsAgo(neglG[1].last)} meses. Bora revisitar?` });
 
   const hot = [...recentGenre.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (hot && hot[1] >= 2) suggestions.push({ icon: <TrendingUp size={18} />, color: '#f59e0b', title: 'Sua fase atual', message: `Você tá numa vibe ${hot[0]}: ${hot[1]} zerados nos últimos 3 meses. Aproveite o embalo!` });
+  if (hot && hot[1] >= 2) suggestions.push({ icon: <TrendingUp size={18} />, color: '#ffb42e', title: 'Sua fase atual', message: `Você tá numa vibe ${hot[0]}: ${hot[1]} zerados nos últimos 3 meses. Aproveite o embalo!` });
 
   const unexplored = GAME_GENRES.filter(g => !genreStat.has(g));
-  if (unexplored.length) suggestions.push({ icon: <Telescope size={18} />, color: '#06b6d4', title: 'Território inexplorado', message: `Você nunca zerou um jogo de ${unexplored[0]}${unexplored[1] ? ` ou ${unexplored[1]}` : ''}. Topa o desafio?` });
+  if (unexplored.length) suggestions.push({ icon: <Telescope size={18} />, color: '#48c6f0', title: 'Território inexplorado', message: `Você nunca zerou um jogo de ${unexplored[0]}${unexplored[1] ? ` ou ${unexplored[1]}` : ''}. Topa o desafio?` });
 
   const comeback = [...backlog].filter((b: any) => !b.currently_playing).sort((a: any, b: any) => (Number(b.desire_level) || 0) - (Number(a.desire_level) || 0))[0];
-  if (comeback) suggestions.push({ icon: <Zap size={18} />, color: '#22c55e', title: 'Tá te esperando', message: `"${comeback.name}" tá no backlog com vontade ${comeback.desire_level || '?'}/5. Hora de começar?` });
+  if (comeback) suggestions.push({ icon: <Zap size={18} />, color: '#48c6f0', title: 'Tá te esperando', message: `"${comeback.name}" tá no backlog com vontade ${comeback.desire_level || '?'}/5. Hora de começar?` });
 
   // ---------- CURIOSIDADES ----------
   const facts: Card[] = [];
-  if (longest) facts.push({ icon: <Hourglass size={18} />, color: '#8b5cf6', title: 'Sua maratona', value: fmtH(longest.sec), message: `${longest.name} foi seu jogo mais longo.` });
-  if (fastest && (!longest || fastest.name !== longest.name)) facts.push({ icon: <Zap size={18} />, color: '#06b6d4', title: 'Rapidinho', value: fmtH(fastest.sec), message: `${fastest.name} foi o mais curto que você zerou.` });
+  if (longest) facts.push({ icon: <Hourglass size={18} />, color: '#0b62b3', title: 'Sua maratona', value: fmtH(longest.sec), message: `${longest.name} foi seu jogo mais longo.` });
+  if (fastest && (!longest || fastest.name !== longest.name)) facts.push({ icon: <Zap size={18} />, color: '#48c6f0', title: 'Rapidinho', value: fmtH(fastest.sec), message: `${fastest.name} foi o mais curto que você zerou.` });
   const bestYear = [...yearCount.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (bestYear) facts.push({ icon: <CalendarRange size={18} />, color: '#f59e0b', title: 'Seu melhor ano', value: String(bestYear[0]), message: `${bestYear[1]} jogos zerados — seu recorde anual.` });
-  if (hours11 > 0) facts.push({ icon: <Crown size={18} />, color: '#eab308', title: 'Jogos da vida', value: String(hours11), message: `${hours11} ${hours11 === 1 ? 'jogo recebeu' : 'jogos receberam'} sua nota máxima (11).` });
+  if (bestYear) facts.push({ icon: <CalendarRange size={18} />, color: '#ffb42e', title: 'Seu melhor ano', value: String(bestYear[0]), message: `${bestYear[1]} jogos zerados — seu recorde anual.` });
+  if (hours11 > 0) facts.push({ icon: <Crown size={18} />, color: '#ffb42e', title: 'Jogos da vida', value: String(hours11), message: `${hours11} ${hours11 === 1 ? 'jogo recebeu' : 'jogos receberam'} sua nota máxima (11).` });
   const bestPlat = [...platStat.entries()].filter(([, s]) => s.ratingN >= 3).map(([k, s]) => ({ k, avg: s.ratingSum / s.ratingN })).sort((a, b) => b.avg - a.avg)[0];
-  if (bestPlat) facts.push({ icon: <Trophy size={18} />, color: '#22c55e', title: 'Plataforma mais querida', value: bestPlat.k, message: `Maior nota média: ${bestPlat.avg.toFixed(1)}/11.` });
-  if (totalHours > 24) facts.push({ icon: <Clock size={18} />, color: '#3b82f6', title: 'Tempo de vida investido', value: `${Math.round(totalHours)}h`, message: `Equivale a cerca de ${Math.round(totalHours / 24)} dias inteiros de jogo.` });
+  if (bestPlat) facts.push({ icon: <Trophy size={18} />, color: '#48c6f0', title: 'Plataforma mais querida', value: bestPlat.k, message: `Maior nota média: ${bestPlat.avg.toFixed(1)}/11.` });
+  if (totalHours > 24) facts.push({ icon: <Clock size={18} />, color: '#1683d8', title: 'Tempo de vida investido', value: `${Math.round(totalHours)}h`, message: `Equivale a cerca de ${Math.round(totalHours / 24)} dias inteiros de jogo.` });
 
   return { profile, suggestions, facts, hasGames: total > 0 };
 }
@@ -135,7 +135,7 @@ function CardGrid({ cards }: { cards: Card[] }) {
             {c.icon}
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-dark-400">{c.title}</p>
+            <p className="text-xs font-display font-extrabold text-dark-400">{c.title}</p>
             {c.value && <p className="text-lg font-black text-dark-100 leading-tight mt-0.5 truncate">{c.value}</p>}
             <p className="text-xs text-dark-400 mt-0.5 leading-relaxed">{c.message}</p>
           </div>
@@ -166,11 +166,11 @@ export default function RadarPage() {
 
   return (
     <div className="p-6 h-full overflow-y-auto space-y-6">
-      <section className="rounded-3xl border border-dark-700/60 bg-dark-900/70 p-6 relative overflow-hidden">
+      <section className="stat-card !p-6 relative overflow-hidden">
         <div className="absolute -top-20 -right-16 w-56 h-56 rounded-full bg-accent-500/10 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-12 w-56 h-56 rounded-full bg-pink-500/10 blur-3xl pointer-events-none" />
         <div className="relative">
-          <p className="text-xs uppercase tracking-[0.25em] text-dark-400 flex items-center gap-2"><RadarIcon size={13} /> Radar de Hábitos</p>
+          <p className="text-sm font-display font-extrabold  text-dark-400 flex items-center gap-2"><RadarIcon size={13} /> Radar de Hábitos</p>
           <h1 className="mt-2 text-2xl md:text-3xl font-bold text-dark-100">Quem você é <span className="text-gradient">jogando</span>.</h1>
           <p className="mt-2 text-dark-300 text-sm">Leituras do seu histórico: gostos, padrões e ideias do que encarar a seguir.</p>
         </div>

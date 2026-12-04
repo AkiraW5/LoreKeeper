@@ -283,7 +283,7 @@ export default function Dashboard() {
 
       {activeTab === 'games' && (
         <>
-          <section className="relative overflow-hidden rounded-3xl border border-dark-700/60 min-h-[280px]">
+          <section className="stat-card relative overflow-hidden !p-0 min-h-[280px]">
             <div className="absolute inset-0 grid grid-cols-3 md:grid-cols-6">
               {stats.recentGames.length > 0 ? stats.recentGames.map((g: any) => (
                 <div key={g.id} className="relative">
@@ -300,8 +300,8 @@ export default function Dashboard() {
             <div className="absolute inset-0 bg-linear-to-b from-dark-950/75 via-dark-950/70 to-dark-950/95" />
 
             <div className="relative z-10 h-full px-6 py-8 md:px-10 md:py-10 flex flex-col justify-center">
-              <p className="text-xs uppercase tracking-[0.25em] text-dark-300">Sua Jornada</p>
-              <h1 className="mt-3 text-5xl md:text-7xl font-black text-dark-50 leading-none">{stats.totalHours}h</h1>
+              <p className="text-sm font-display font-extrabold  text-dark-300">Sua Jornada</p>
+              <h1 className="mt-3 text-6xl md:text-8xl font-dot leading-none text-[var(--lk-title)]">{stats.totalHours}<span className="text-3xl md:text-5xl text-accent-400">h</span></h1>
               <p className="mt-2 text-sm md:text-base text-dark-300">
                 {stats.totalHours} horas em {stats.totalGames} jogos ao longo de {stats.yearsSpan || 1} {stats.yearsSpan === 1 ? 'ano' : 'anos'}.
               </p>
@@ -365,7 +365,7 @@ export default function Dashboard() {
 
           <section className="rounded-2xl border border-dark-700/60 bg-linear-to-r from-dark-900/90 via-dark-800/70 to-dark-900/90 p-4 flex items-center justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-wider text-dark-400">Transição</p>
+              <p className="text-sm font-display font-extrabold  text-dark-400">Transição</p>
               <p className="text-sm text-dark-200 mt-1">E fora dos jogos... seu universo de mídias também conta uma história.</p>
             </div>
             <button
@@ -399,18 +399,18 @@ export default function Dashboard() {
               {stats.gamesByRating.length > 0 ? (
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={stats.gamesByRating} layout="vertical" margin={{ left: 8, right: 12 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#2a2a2e" />
-                    <XAxis type="number" tick={{ fill: '#a0a0a0', fontSize: 12 }} allowDecimals={false} />
-                    <YAxis dataKey="rating" type="category" width={112} tick={{ fill: '#a0a0a0', fontSize: 10 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--lk-chart-grid)" />
+                    <XAxis type="number" tick={{ fill: 'var(--lk-chart-axis)', fontSize: 12 }} allowDecimals={false} />
+                    <YAxis dataKey="rating" type="category" width={112} tick={{ fill: 'var(--lk-chart-axis)', fontSize: 10 }} />
                     <Tooltip
                       contentStyle={{
-                        background: '#1e1e22',
-                        border: '1px solid #404040',
+                        background: 'var(--lk-800)',
+                        border: '1px solid var(--lk-600)',
                         borderRadius: '8px',
-                        color: '#e0e0e0',
+                        color: 'var(--lk-100)',
                       }}
                     />
-                    <Bar dataKey="count" fill="#7c3aed" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="count" fill="#1683d8" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
@@ -426,8 +426,8 @@ export default function Dashboard() {
           <section className="relative overflow-hidden rounded-3xl border border-dark-700/60 min-h-[220px] bg-linear-to-r from-blue-950/50 via-cyan-950/30 to-indigo-950/50">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.25),transparent_50%),radial-gradient(circle_at_80%_60%,rgba(99,102,241,0.22),transparent_45%)]" />
             <div className="relative z-10 h-full px-6 py-8 md:px-10 md:py-10 flex flex-col justify-center">
-              <p className="text-xs uppercase tracking-[0.25em] text-dark-300">Universo de Mídias</p>
-              <h1 className="mt-2 text-4xl md:text-6xl font-black text-cyan-200 leading-none">{stats.mediaHeroHours}h</h1>
+              <p className="text-sm font-display font-extrabold  text-dark-300">Universo de Mídias</p>
+              <h1 className="mt-2 text-5xl md:text-7xl font-dot leading-none text-[var(--lk-title)]">{stats.mediaHeroHours}<span className="text-2xl md:text-4xl text-accent-400">h</span></h1>
               <p className="mt-2 text-sm md:text-base text-dark-300">Horas estimadas de tela em filmes, séries e animes.</p>
             </div>
           </section>
@@ -470,8 +470,8 @@ export default function Dashboard() {
 
       {activeTab === 'general' && (
         <>
-          <section className="rounded-3xl border border-dark-700/60 bg-dark-900/70 p-6">
-            <p className="text-xs uppercase tracking-[0.25em] text-dark-400">Visão Geral</p>
+          <section className="stat-card !p-6">
+            <p className="text-sm font-display font-extrabold  text-dark-400">Visão Geral</p>
             <h2 className="mt-2 text-2xl md:text-3xl font-bold text-dark-100">Seu ecossistema pessoal tem {totalItems} itens rastreados.</h2>
             <p className="mt-2 text-dark-300 text-sm">Um resumo rápido para entender o todo antes de mergulhar em cada universo.</p>
           </section>

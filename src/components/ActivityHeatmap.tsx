@@ -108,7 +108,7 @@ export default function ActivityHeatmap() {
       <div className="relative">
         <div className="flex items-start justify-between mb-5">
           <div>
-            <p className="text-xs uppercase tracking-[0.25em] text-dark-400">Mapa de Atividade</p>
+            <p className="text-sm font-display font-extrabold  text-dark-400">Mapa de Atividade</p>
             <h2 className="mt-1 text-xl font-bold text-dark-100">Sua consistência em {year}</h2>
           </div>
           <select value={year} onChange={e => setYear(parseInt(e.target.value))} className="select-field w-24 text-xs py-1.5">

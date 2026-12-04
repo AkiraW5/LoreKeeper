@@ -9,9 +9,9 @@ import {
 import { parseTimeToSeconds } from '../lib/utils';
 
 const MEDIA_COLORS: Record<string, string> = {
-  games: '#22c55e', movies: '#a855f7', shows: '#ec4899', anime: '#ef4444', manga: '#f59e0b', books: '#06b6d4',
+  games: '#1683d8', movies: '#0b62b3', shows: '#48c6f0', anime: '#2a9fea', manga: '#7fd6ff', books: '#5cc4f7',
 };
-const DIFF_COLORS: Record<string, string> = { C: '#22c55e', B: '#3b82f6', A: '#eab308', AA: '#f97316', AAA: '#ef4444' };
+const DIFF_COLORS: Record<string, string> = { C: '#bfeaff', B: '#7fd6ff', A: '#48c6f0', AA: '#1683d8', AAA: '#0b62b3' };
 
 function parseDateSafe(raw: any): Date | null {
   const s = String(raw || '').trim();
@@ -24,7 +24,7 @@ function parseDateSafe(raw: any): Date | null {
 }
 const yearOf = (raw: any): number | null => parseDateSafe(raw)?.getFullYear() ?? null;
 
-const tooltipStyle = { background: '#16161c', border: '1px solid #2a2a32', borderRadius: 12, fontSize: 12, color: '#e5e5e5' };
+const tooltipStyle = { background: 'var(--lk-800)', border: '1px solid var(--lk-600)', borderRadius: 12, fontSize: 12, color: 'var(--lk-100)', boxShadow: 'var(--lk-shadow)' };
 
 interface Stats {
   kpis: { games: number; hours: number; platinums: number; avgRating: number; totalMedia: number; activeYears: number };
@@ -130,12 +130,12 @@ export default function StatisticsPage() {
   }
 
   const kpiCards = useMemo(() => stats ? [
-    { icon: <Gamepad2 size={18} />, color: '#22c55e', label: 'Jogos zerados', value: stats.kpis.games },
-    { icon: <Clock size={18} />, color: '#3b82f6', label: 'Horas de jogo', value: `${stats.kpis.hours}h` },
-    { icon: <Trophy size={18} />, color: '#eab308', label: 'Platinas / 100%', value: stats.kpis.platinums },
-    { icon: <Star size={18} />, color: '#ec4899', label: 'Nota média', value: stats.kpis.avgRating || '—' },
-    { icon: <Layers size={18} />, color: '#a855f7', label: 'Total de mídias', value: stats.kpis.totalMedia },
-    { icon: <CalendarRange size={18} />, color: '#06b6d4', label: 'Anos ativos', value: stats.kpis.activeYears },
+    { icon: <Gamepad2 size={18} />, color: '#48c6f0', label: 'Jogos zerados', value: stats.kpis.games },
+    { icon: <Clock size={18} />, color: '#1683d8', label: 'Horas de jogo', value: `${stats.kpis.hours}h` },
+    { icon: <Trophy size={18} />, color: '#ffb42e', label: 'Platinas / 100%', value: stats.kpis.platinums },
+    { icon: <Star size={18} />, color: '#5cc4f7', label: 'Nota média', value: stats.kpis.avgRating || '—' },
+    { icon: <Layers size={18} />, color: '#0b62b3', label: 'Total de mídias', value: stats.kpis.totalMedia },
+    { icon: <CalendarRange size={18} />, color: '#48c6f0', label: 'Anos ativos', value: stats.kpis.activeYears },
   ] : [], [stats]);
 
   if (loading) {
@@ -146,10 +146,10 @@ export default function StatisticsPage() {
   return (
     <div className="p-6 h-full overflow-y-auto space-y-6">
       {/* Hero */}
-      <section className="rounded-3xl border border-dark-700/60 bg-dark-900/70 p-6 relative overflow-hidden">
+      <section className="stat-card !p-6 relative overflow-hidden">
         <div className="absolute -top-20 -right-16 w-56 h-56 rounded-full bg-accent-500/10 blur-3xl pointer-events-none" />
         <div className="relative">
-          <p className="text-xs uppercase tracking-[0.25em] text-dark-400 flex items-center gap-2"><BarChart3 size={13} /> Estatísticas</p>
+          <p className="text-sm font-display font-extrabold  text-dark-400 flex items-center gap-2"><BarChart3 size={13} /> Estatísticas</p>
           <h1 className="mt-2 text-2xl md:text-3xl font-bold text-dark-100">Seus números, <span className="text-gradient">em gráficos</span>.</h1>
           <p className="mt-2 text-dark-300 text-sm">Tudo que você concluiu, visualizado por ano, nota, gênero, plataforma e mídia.</p>
         </div>
@@ -170,10 +170,10 @@ export default function StatisticsPage() {
       <ChartCard title="Conclusões por ano" subtitle="todas as mídias">
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={stats.byYear}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#23232a" vertical={false} />
-            <XAxis dataKey="year" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={{ stroke: '#2a2a32' }} tickLine={false} />
-            <YAxis tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#ffffff08' }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--lk-chart-grid)" vertical={false} />
+            <XAxis dataKey="year" tick={{ fill: 'var(--lk-chart-axis)', fontSize: 11 }} axisLine={{ stroke: 'var(--lk-chart-grid)' }} tickLine={false} />
+            <YAxis tick={{ fill: 'var(--lk-chart-axis)', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'color-mix(in oklab, var(--lk-a500) 8%, transparent)' }} />
             {(['games', 'movies', 'shows', 'anime', 'manga', 'books'] as const).map(k => (
               <Bar key={k} dataKey={k} stackId="a" fill={MEDIA_COLORS[k]} radius={k === 'books' ? [3, 3, 0, 0] : undefined as any} />
             ))}
@@ -188,15 +188,15 @@ export default function StatisticsPage() {
             <AreaChart data={stats.hoursByYear}>
               <defs>
                 <linearGradient id="hoursGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.6} />
-                  <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.04} />
+                  <stop offset="0%" stopColor="#1683d8" stopOpacity={0.6} />
+                  <stop offset="100%" stopColor="#1683d8" stopOpacity={0.04} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#23232a" vertical={false} />
-              <XAxis dataKey="year" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={{ stroke: '#2a2a32' }} tickLine={false} />
-              <YAxis tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: '#3b82f6', strokeOpacity: 0.3 }} />
-              <Area type="monotone" dataKey="horas" stroke="#3b82f6" strokeWidth={2} fill="url(#hoursGrad)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--lk-chart-grid)" vertical={false} />
+              <XAxis dataKey="year" tick={{ fill: 'var(--lk-chart-axis)', fontSize: 11 }} axisLine={{ stroke: 'var(--lk-chart-grid)' }} tickLine={false} />
+              <YAxis tick={{ fill: 'var(--lk-chart-axis)', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: '#1683d8', strokeOpacity: 0.3 }} />
+              <Area type="monotone" dataKey="horas" stroke="#1683d8" strokeWidth={2} fill="url(#hoursGrad)" />
             </AreaChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -205,14 +205,14 @@ export default function StatisticsPage() {
         <ChartCard title="Distribuição de notas" subtitle="jogos zerados">
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={stats.ratingDist}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#23232a" vertical={false} />
-              <XAxis dataKey="nota" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={{ stroke: '#2a2a32' }} tickLine={false} />
-              <YAxis tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#ffffff08' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--lk-chart-grid)" vertical={false} />
+              <XAxis dataKey="nota" tick={{ fill: 'var(--lk-chart-axis)', fontSize: 11 }} axisLine={{ stroke: 'var(--lk-chart-grid)' }} tickLine={false} />
+              <YAxis tick={{ fill: 'var(--lk-chart-axis)', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'color-mix(in oklab, var(--lk-a500) 8%, transparent)' }} />
               <Bar dataKey="jogos" radius={[3, 3, 0, 0]}>
                 {stats.ratingDist.map((r, i) => {
                   const n = Number(r.nota);
-                  const fill = n >= 10 ? '#eab308' : n >= 8 ? '#22c55e' : n >= 6 ? '#3b82f6' : n >= 4 ? '#f97316' : '#ef4444';
+                  const fill = n >= 10 ? '#0b62b3' : n >= 8 ? '#1683d8' : n >= 6 ? '#48c6f0' : n >= 4 ? '#7fd6ff' : '#bfeaff';
                   return <Cell key={i} fill={fill} />;
                 })}
               </Bar>
@@ -224,11 +224,11 @@ export default function StatisticsPage() {
         <ChartCard title="Top gêneros" subtitle="jogos">
           <ResponsiveContainer width="100%" height={Math.max(180, stats.genreTop.length * 30)}>
             <BarChart data={stats.genreTop} layout="vertical" margin={{ left: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#23232a" horizontal={false} />
-              <XAxis type="number" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <YAxis type="category" dataKey="name" tick={{ fill: '#c5c5cc', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#ffffff08' }} />
-              <Bar dataKey="value" fill="#a855f7" radius={[0, 4, 4, 0]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--lk-chart-grid)" horizontal={false} />
+              <XAxis type="number" tick={{ fill: 'var(--lk-chart-axis)', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+              <YAxis type="category" dataKey="name" tick={{ fill: 'var(--lk-200)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'color-mix(in oklab, var(--lk-a500) 8%, transparent)' }} />
+              <Bar dataKey="value" fill="#0b62b3" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -237,11 +237,11 @@ export default function StatisticsPage() {
         <ChartCard title="Top plataformas" subtitle="jogos">
           <ResponsiveContainer width="100%" height={Math.max(180, stats.platTop.length * 30)}>
             <BarChart data={stats.platTop} layout="vertical" margin={{ left: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#23232a" horizontal={false} />
-              <XAxis type="number" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <YAxis type="category" dataKey="name" tick={{ fill: '#c5c5cc', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#ffffff08' }} />
-              <Bar dataKey="value" fill="#22c55e" radius={[0, 4, 4, 0]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--lk-chart-grid)" horizontal={false} />
+              <XAxis type="number" tick={{ fill: 'var(--lk-chart-axis)', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+              <YAxis type="category" dataKey="name" tick={{ fill: 'var(--lk-200)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'color-mix(in oklab, var(--lk-a500) 8%, transparent)' }} />
+              <Bar dataKey="value" fill="#48c6f0" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -251,10 +251,10 @@ export default function StatisticsPage() {
           <ChartCard title="Dificuldade dos jogos">
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={stats.difficulty}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#23232a" vertical={false} />
-                <XAxis dataKey="name" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={{ stroke: '#2a2a32' }} tickLine={false} />
-                <YAxis tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#ffffff08' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--lk-chart-grid)" vertical={false} />
+                <XAxis dataKey="name" tick={{ fill: 'var(--lk-chart-axis)', fontSize: 11 }} axisLine={{ stroke: 'var(--lk-chart-grid)' }} tickLine={false} />
+                <YAxis tick={{ fill: 'var(--lk-chart-axis)', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'color-mix(in oklab, var(--lk-a500) 8%, transparent)' }} />
                 <Bar dataKey="value" radius={[3, 3, 0, 0]}>
                   {stats.difficulty.map((d, i) => <Cell key={i} fill={DIFF_COLORS[d.name]} />)}
                 </Bar>
@@ -269,7 +269,7 @@ export default function StatisticsPage() {
             <ResponsiveContainer width="100%" height={240}>
               <PieChart>
                 <Pie data={stats.mediaComparison} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={90} paddingAngle={2}>
-                  {stats.mediaComparison.map((m, i) => <Cell key={i} fill={MEDIA_COLORS[m.key]} stroke="#0a0a0e" strokeWidth={2} />)}
+                  {stats.mediaComparison.map((m, i) => <Cell key={i} fill={MEDIA_COLORS[m.key]} stroke="var(--lk-800)" strokeWidth={2} />)}
                 </Pie>
                 <Tooltip contentStyle={tooltipStyle} />
               </PieChart>

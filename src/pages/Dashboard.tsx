@@ -90,6 +90,7 @@ export default function Dashboard() {
         animeRaw,
         mangaRaw,
         booksRaw,
+        screenTotals,
       ] = await Promise.all([
         db.query('SELECT id, name, console, genre, completion_date, play_time, rating, difficulty, cover_url FROM completed_games'),
         db.query('SELECT COUNT(*) as count FROM movies'),
@@ -102,6 +103,11 @@ export default function Dashboard() {
         db.query('SELECT id, title, cover_url, updated_at, episodes_watched, status FROM animes ORDER BY updated_at DESC LIMIT 18'),
         db.query('SELECT id, title, cover_url, updated_at, chapters_read, status FROM manga ORDER BY updated_at DESC LIMIT 12'),
         db.query('SELECT id, title, cover_url, updated_at, pages_read, status FROM books ORDER BY updated_at DESC LIMIT 12'),
+        // Totais de tela sobre o catálogo inteiro (as listas acima só trazem os itens recentes)
+        db.query(`SELECT
+          (SELECT COALESCE(SUM(duration_min), 0) FROM movies) AS movie_minutes,
+          (SELECT COALESCE(SUM(episodes_watched), 0) FROM tv_shows) AS show_episodes,
+          (SELECT COALESCE(SUM(episodes_watched), 0) FROM animes) AS anime_episodes`),
       ]);
 
       const totalSeconds = games.reduce((acc: number, g: any) => acc + parseTimeToSeconds(g.play_time), 0);
@@ -179,9 +185,10 @@ export default function Dashboard() {
       if (games.length > 0) gameInsights.push(`Seu ritmo cresce no segundo semestre: ${secondSemesterPct}% das conclusões acontecem de julho a dezembro.`);
       if (topConsole) gameInsights.push(`Sua casa principal é ${topConsole[0]} com ${topConsole[1]} jogos concluídos.`);
 
-      const moviesMinutes = moviesRaw.reduce((sum: number, m: any) => sum + (Number(m.duration_min) || 0), 0);
-      const showsMinutes = showsRaw.reduce((sum: number, s: any) => sum + ((Number(s.episodes_watched) || 0) * 45), 0);
-      const animeMinutes = animeRaw.reduce((sum: number, a: any) => sum + ((Number(a.episodes_watched) || 0) * 24), 0);
+      const totals = screenTotals[0] || {};
+      const moviesMinutes = Number(totals.movie_minutes) || 0;
+      const showsMinutes = (Number(totals.show_episodes) || 0) * 45;
+      const animeMinutes = (Number(totals.anime_episodes) || 0) * 24;
       const mediaHeroHours = Math.round((moviesMinutes + showsMinutes + animeMinutes) / 60);
 
       const mediaRecent: MediaRecentItem[] = [
@@ -194,14 +201,17 @@ export default function Dashboard() {
         .sort((a, b) => normalizeDateValue(b.updated_at) - normalizeDateValue(a.updated_at))
         .slice(0, 12);
 
-      const screenTotal = moviesRaw.length + showsRaw.length + animeRaw.length;
-      const seriesShare = screenTotal > 0 ? Math.round(((showsRaw.length + animeRaw.length) / screenTotal) * 100) : 0;
-      const readingTotal = mangaRaw.length + booksRaw.length;
+      const nMovies = Number(moviesCount[0]?.count) || 0;
+      const nShows = Number(showsCount[0]?.count) || 0;
+      const nAnime = Number(animeCount[0]?.count) || 0;
+      const screenTotal = nMovies + nShows + nAnime;
+      const seriesShare = screenTotal > 0 ? Math.round(((nShows + nAnime) / screenTotal) * 100) : 0;
+      const readingTotal = (Number(mangaCount[0]?.count) || 0) + (Number(booksCount[0]?.count) || 0);
       const mediaInsights: string[] = [
         `Seu universo audiovisual soma cerca de ${mediaHeroHours} horas estimadas de tela.`,
-        `${seriesShare}% do seu consumo de tela recente vem de histórias seriadas (séries + animes).`,
+        `${seriesShare}% do seu catálogo de tela vem de histórias seriadas (séries + animes).`,
         `Seu catálogo literário atual tem ${readingTotal} títulos entre mangás e livros.`,
-        `Você mantém ${moviesRaw.length} filmes, ${showsRaw.length} séries e ${animeRaw.length} animes no ecossistema.`,
+        `Você mantém ${nMovies} filmes, ${nShows} séries e ${nAnime} animes no ecossistema.`,
       ];
 
       setStats({

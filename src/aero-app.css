@@ -283,3 +283,10 @@ html.night .rcase{background:linear-gradient(90deg,#0b2a4a 0 5px,#5cc4f7 5px 6px
 /* fechar: o objeto se fecha primeiro e a janela some no fim */
 .dlg.closing.late{animation:fade-out 200ms 440ms both}
 .dlg.closing.late .card{animation:dlg-out 200ms var(--e-in) 440ms both}
+/* estojo de jogo em Three.js */
+.dlg .card.dlg-media3{width:min(780px,100%)}
+.dlg .body.has-mo3{grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:center}
+.mo3{width:320px;height:320px;margin:-14px 0 -10px -10px;cursor:grab}
+.mo3:active{cursor:grabbing}
+.mo3 canvas{display:block;transition:none}
+@media(max-width:760px){.dlg .body.has-mo3{grid-template-columns:minmax(0,1fr)}.mo3{margin:0 auto}}

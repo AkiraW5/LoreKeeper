@@ -302,6 +302,8 @@ export default function CompletedGamesPage() {
       <DetailDialog
         open={!!detail}
         kind="Jogo zerado"
+        media="game"
+        platform={detail?.console}
         extra={detail ? formatDateBR(detail.completion_date) : undefined}
         title={detail?.name || ''}
         cover={detail?.cover_url}

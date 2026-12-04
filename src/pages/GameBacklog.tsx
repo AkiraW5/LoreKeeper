@@ -255,6 +255,8 @@ export default function GameBacklogPage() {
       <DetailDialog
         open={!!detail}
         kind="Backlog"
+        media="game"
+        platform={detail?.platform}
         extra={detail?.currently_playing ? 'jogando' : undefined}
         title={detail?.name || ''}
         cover={detail?.cover_url}

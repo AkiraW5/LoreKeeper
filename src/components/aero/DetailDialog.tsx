@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import MediaOpener, { OpenerMedia } from './MediaOpener';
 
 /* Janela de detalhes que abre ao clicar numa caixa da estante (como na prévia). */
-export default function DetailDialog({ open, kind, title, cover, rows, extra, onClose, onEdit, onDelete, children }: {
+export default function DetailDialog({ open, kind, title, cover, rows, extra, onClose, onEdit, onDelete, children, media, platform }: {
   open: boolean;
   kind: string;
   title: string;
@@ -12,27 +13,44 @@ export default function DetailDialog({ open, kind, title, cover, rows, extra, on
   onEdit?: () => void;
   onDelete?: () => void;
   children?: React.ReactNode;
+  /** Objeto 3D que abre no lugar da capa (estojo, disco, fita, livro). */
+  media?: OpenerMedia;
+  platform?: string | null;
 }) {
+  const [closing, setClosing] = useState(false);
+  const timers = useRef<number[]>([]);
+  useEffect(() => { if (open) setClosing(false); }, [open, title]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  /** Fecha tocando a animação inversa: o objeto se fecha e depois a janela some. */
+  function requestClose() {
+    if (closing) return;
+    if (!media || reduce) { onClose(); return; }
+    setClosing(true);
+    timers.current.push(window.setTimeout(onClose, 640));
+  }
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') requestClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open, onClose, closing, media]);
   if (!open) return null;
   return (
-    <div className="dlg open" role="dialog" aria-modal="true" aria-labelledby="dlg-t" onClick={onClose}>
-      <div className="card hot" onClick={e => e.stopPropagation()}>
+    <div className={`dlg open${closing ? ' closing late' : ''}`} role="dialog" aria-modal="true" aria-labelledby="dlg-t" onClick={requestClose}>
+      <div className={`card hot${media ? ' dlg-media' : ''}`} onClick={e => e.stopPropagation()}>
         <div className="ct">
           <h2>{kind}</h2>
           {extra && <span className="dot">{extra}</span>}
-          <button type="button" className="xbtn" onClick={onClose} aria-label="Fechar">×</button>
+          <button type="button" className="xbtn" onClick={requestClose} aria-label="Fechar">×</button>
         </div>
         <div className="pad">
-          <div className="body">
-            <div className="mini-box" style={cover ? { backgroundImage: `url("${cover}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: 'linear-gradient(160deg,#5cc4f7,#0b62b3)' }}>
+          <div className={`body${media ? ' has-mo' : ''}`}>
+            {media ? <MediaOpener key={title} media={media} title={title} cover={cover} platform={platform} closing={closing} /> : <div className="mini-box" style={cover ? { backgroundImage: `url("${cover}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: 'linear-gradient(160deg,#5cc4f7,#0b62b3)' }}>
               {!cover && title}
-            </div>
+            </div>}
             <div>
               <h3 id="dlg-t">{title}</h3>
               <dl>
@@ -45,7 +63,7 @@ export default function DetailDialog({ open, kind, title, cover, rows, extra, on
           </div>
           <div className="acts">
             {onDelete && <button type="button" className="btn ghost" onClick={onDelete}>Excluir</button>}
-            <button type="button" className="btn ghost" onClick={onClose}>Fechar</button>
+            <button type="button" className="btn ghost" onClick={requestClose}>Fechar</button>
             {onEdit && <button type="button" className="btn" onClick={onEdit}>Editar</button>}
           </div>
         </div>

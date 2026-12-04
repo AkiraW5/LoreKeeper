@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { PageHead, Tabs, Win, Lcd, Box3D, Shelf, Empty, Mini, N, pad2 } from './index';
 import DetailDialog from './DetailDialog';
+import type { OpenerMedia } from './MediaOpener';
 import { Bookcase, RentalRow, RentalCase } from './MediaViews';
 
 export interface ShelfEntry<T> {
@@ -19,6 +20,8 @@ export interface ShelfEntry<T> {
   progress?: number;
   year?: number;
 }
+
+const OPENER_BY_TAG: Record<string, OpenerMedia> = { filme: 'vhs', série: 'vhs', anime: 'disc', livro: 'book', mangá: 'manga' };
 
 const ROW_TITLES: Record<string, string> = {
   Concluído: 'Já vistos',
@@ -152,6 +155,7 @@ export default function MediaShelf<T>({
       <DetailDialog
         open={!!detail}
         kind={tag}
+        media={OPENER_BY_TAG[tag.toLowerCase()] ?? 'book'}
         extra={detail?.status}
         title={detail?.title || ''}
         cover={detail?.cover}

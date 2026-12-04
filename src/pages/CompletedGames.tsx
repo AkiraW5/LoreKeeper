@@ -1,16 +1,15 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Plus, Trash2, Edit3, Trophy, ArrowUpDown } from 'lucide-react';
+import { PageHead, Tabs, Win, Box3D, Shelf, Empty, Page, N, fmt } from '../components/aero';
+import DetailDialog from '../components/aero/DetailDialog';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
-import SearchBar from '../components/SearchBar';
 import ApiSearchBox from '../components/ApiSearchBox';
 import {
   CompletedGame, GAME_GENRES, CONSOLES,
   RATING_LABELS, DIFFICULTY_LABELS,
 } from '../types';
 import {
-  generateId, formatDateBR, getRatingColor, getDifficultyColor,
-  parseTimeToSeconds, secondsToTimeStr,
+  generateId, formatDateBR, parseTimeToSeconds,
 } from '../lib/utils';
 
 const defaultGame: Omit<CompletedGame, 'id' | 'created_at' | 'updated_at'> = {
@@ -141,6 +140,8 @@ export default function CompletedGamesPage() {
   const [filterGenre, setFilterGenre] = useState('');
   const [filterConsole, setFilterConsole] = useState('');
   const [missionsList, setMissionsList] = useState<any[]>([]);
+  const [view, setView] = useState<'boxes' | 'list'>('boxes');
+  const [detail, setDetail] = useState<CompletedGame | null>(null);
 
   useEffect(() => { loadItems(); }, []);
 
@@ -224,100 +225,102 @@ export default function CompletedGamesPage() {
     return list;
   }, [items, search, filterGenre, filterConsole, sortField, sortAsc]);
 
-  const totalTime = secondsToTimeStr(items.reduce((s, i) => s + parseTimeToSeconds(i.play_time), 0));
   const avgRating = items.length > 0 ? (items.reduce((s, i) => s + i.rating, 0) / items.length).toFixed(1) : '0';
   const usedGenres = [...new Set(items.map(i => i.genre))].sort();
   const usedConsoles = [...new Set(items.map(i => i.console))].sort();
 
+  const totalHours = Math.round(items.reduce((s, i) => s + parseTimeToSeconds(i.play_time), 0) / 3600);
+
   return (
-    <div className="p-6 flex flex-col h-full">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h1 className="text-2xl font-bold text-dark-100 flex items-center gap-2">
-            <Trophy size={24} className="text-yellow-400" />
-            Jogos Zerados
-          </h1>
-          <p className="text-sm text-dark-400 mt-1">
-            {items.length} jogos • Tempo total: {totalTime} • Média: {avgRating}/11
-          </p>
-        </div>
-        <button onClick={openAdd} className="btn-primary flex items-center gap-2">
-          <Plus size={16} /> Adicionar Jogo
-        </button>
+    <Page>
+      <PageHead
+        title="Zerados"
+        meta={[
+          <><N>{items.length}</N> jogos</>,
+          <><N>{fmt(totalHours)}</N> horas</>,
+          <>nota média <N>{avgRating.replace('.', ',')}</N></>,
+        ]}
+        tabs={
+          <Tabs
+            label="Ordenar"
+            value={sortField}
+            onChange={f => { if (f === sortField) setSortAsc(v => !v); else { setSortField(f); setSortAsc(f === 'name'); } }}
+            items={[
+              { key: 'completion_date', label: 'Data' }, { key: 'name', label: 'Nome' },
+              { key: 'rating', label: 'Nota' }, { key: 'play_time', label: 'Tempo' },
+            ]}
+          />
+        }
+        actions={
+          <div className="segw">
+            <Tabs label="Visualização" value={view} onChange={setView} items={[{ key: 'boxes', label: 'Caixas' }, { key: 'list', label: 'Lista' }]} />
+            <button onClick={openAdd} className="btn">Adicionar jogo</button>
+          </div>
+        }
+      />
+
+      <div style={{ marginTop: 22 }}>
+        <Win title="Estante" meta={`${sorted.length} de ${items.length}`}>
+          <div className="tool flex flex-wrap gap-2 items-center">
+            <input className="inp" style={{ maxWidth: 280 }} type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar jogo..." aria-label="Buscar jogo" />
+            <select value={filterGenre} onChange={e => setFilterGenre(e.target.value)} className="inp" style={{ width: 'auto' }} aria-label="Gênero">
+              <option value="">Todos os gêneros</option>
+              {usedGenres.map(g => <option key={g} value={g}>{g}</option>)}
+            </select>
+            <select value={filterConsole} onChange={e => setFilterConsole(e.target.value)} className="inp" style={{ width: 'auto' }} aria-label="Plataforma">
+              <option value="">Todas as plataformas</option>
+              {usedConsoles.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <button type="button" className="btn ghost btn-sm" onClick={() => setSortAsc(v => !v)} aria-label="Inverter ordem">{sortAsc ? '▲ crescente' : '▼ decrescente'}</button>
+          </div>
+          {sorted.length === 0 ? (
+            <Empty title={items.length ? 'Nenhum jogo encontrado' : 'Sua estante ainda está vazia'} text={items.length ? 'Tente outro nome ou limpe os filtros.' : 'Adicione o primeiro jogo que você zerou e ele aparece aqui como uma caixa.'} action={!items.length && <button className="btn" onClick={openAdd}>Adicionar jogo</button>} />
+          ) : view === 'boxes' ? (
+            <Shelf>
+              {sorted.map((item, c) => (
+                <Box3D key={item.id} c={Math.min(c, 12)} title={item.name} cover={item.cover_url} tag="Game" platform={item.console} label={item.name} sub={formatDateBR(item.completion_date).slice(0, 5)} onClick={() => setDetail(item)} />
+              ))}
+            </Shelf>
+          ) : (
+            <div className="scroll">
+              <table>
+                <thead><tr><th>Jogo</th><th>Plataforma</th><th>Gênero</th><th className="n">Tempo</th><th className="n">Nota</th><th className="n">Dif.</th><th className="n">Data</th></tr></thead>
+                <tbody>
+                  {sorted.map(item => (
+                    <tr key={item.id} onClick={() => setDetail(item)} style={{ cursor: 'pointer' }}>
+                      <td>{item.name}{!!item.is_gold && <span className="have"> ✱</span>}</td><td>{item.console}</td><td>{item.genre}</td>
+                      <td className="n dot">{item.play_time}</td><td className="n dot">{item.rating}</td><td className="n dot">{item.difficulty}</td><td className="n dot">{formatDateBR(item.completion_date)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Win>
       </div>
 
-      <div className="flex items-center gap-3 mb-4 flex-wrap">
-        <div className="w-64">
-          <SearchBar value={search} onChange={setSearch} placeholder="Buscar jogo..." />
-        </div>
-        <select value={filterGenre} onChange={e => setFilterGenre(e.target.value)} className="select-field w-36 text-sm py-2">
-          <option value="">Gênero</option>
-          {usedGenres.map(g => <option key={g} value={g}>{g}</option>)}
-        </select>
-        <select value={filterConsole} onChange={e => setFilterConsole(e.target.value)} className="select-field w-36 text-sm py-2">
-          <option value="">Plataforma</option>
-          {usedConsoles.map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <select
-          value={sortField}
-          onChange={e => setSortField(e.target.value as SortField)}
-          className="select-field w-36 text-sm py-2"
-        >
-          <option value="completion_date">Ordenar: Data</option>
-          <option value="name">Ordenar: Nome</option>
-          <option value="play_time">Ordenar: Tempo</option>
-          <option value="rating">Ordenar: Nota</option>
-        </select>
-        <button onClick={() => setSortAsc(v => !v)} className="btn-secondary text-sm py-2 px-3 flex items-center gap-2">
-          <ArrowUpDown size={14} /> {sortAsc ? 'Crescente' : 'Decrescente'}
-        </button>
-      </div>
-
-      <div className="flex-1 overflow-auto">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-          {sorted.map(item => (
-            <article key={item.id} className="group bg-dark-800/50 border border-dark-700/50 rounded-xl overflow-hidden hover:border-accent-500/40 transition-all duration-200">
-              <div className="aspect-[2/3] bg-dark-700 overflow-hidden relative">
-                {item.cover_url ? (
-                  <img src={item.cover_url} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-dark-500 text-xs">Sem capa</div>
-                )}
-                <div className="absolute top-2 left-2 flex gap-1">
-                  {!!item.is_gold && <span className="text-[10px] px-1.5 py-0.5 rounded bg-dark-950/90 border border-dark-500/60 shadow-md text-yellow-400">🏆</span>}
-                  {!!(item as any).mission_complete && !!(item as any).mission_id && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-dark-950/90 border border-dark-500/60 shadow-md text-green-400">🎯</span>
-                  )}
-                </div>
-                <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-dark-950/90 border border-dark-500/60 shadow-md text-xs font-bold">
-                  <span className={getRatingColor(item.rating)}>{item.rating}</span>
-                </div>
-              </div>
-              <div className="p-3">
-                <h3 className="font-semibold text-dark-100 line-clamp-1" title={item.name}>{item.name}</h3>
-                <p className="text-xs text-dark-400 mt-1 line-clamp-1">{item.console} • {item.genre}</p>
-                <p className="text-xs text-dark-500 mt-1 line-clamp-1" title={item.completion_condition}>{item.completion_condition}</p>
-                <div className="mt-2 text-[11px] text-dark-400 flex items-center justify-between">
-                  <span className="font-mono">{formatDateBR(item.completion_date)}</span>
-                  <span className="font-mono">{item.play_time}</span>
-                </div>
-                <div className="mt-1 text-[11px] text-dark-400">Dificuldade: <span className={getDifficultyColor(item.difficulty)}>{item.difficulty}</span></div>
-                <div className="mt-2 flex items-center justify-end gap-1">
-                  <button onClick={() => openEdit(item)} className="p-1.5 rounded hover:bg-dark-700" title="Editar">
-                    <Edit3 size={14} className="text-dark-400 hover:text-accent-400" />
-                  </button>
-                  <button onClick={() => setDeleteTarget(item)} className="p-1.5 rounded hover:bg-dark-700" title="Excluir">
-                    <Trash2 size={14} className="text-dark-400 hover:text-red-400" />
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-        {sorted.length === 0 && (
-          <div className="text-center text-dark-400 py-12">Nenhum jogo encontrado</div>
-        )}
-      </div>
+      <DetailDialog
+        open={!!detail}
+        kind="Jogo zerado"
+        media="game"
+        platform={detail?.console}
+        extra={detail ? formatDateBR(detail.completion_date) : undefined}
+        title={detail?.name || ''}
+        cover={detail?.cover_url}
+        rows={detail ? [
+          ['Plataforma', detail.console],
+          ['Gênero', detail.genre],
+          ['Tempo', <span className="dot">{detail.play_time}</span>],
+          ['Nota', <span className="dot">{detail.rating} <small style={{ font: '500 13px Hind,sans-serif', color: 'var(--mute)' }}>{RATING_LABELS[detail.rating]}</small></span>],
+          ['Dificuldade', <span className="dot">{detail.difficulty}</span>],
+          ['Condição', detail.completion_condition],
+          ['Platina', detail.is_gold ? 'Sim, gold / platina' : ''],
+          ['Missão', (detail as any).mission_complete && (detail as any).mission_id ? 'Missão completa' : ''],
+        ] : []}
+        onClose={() => setDetail(null)}
+        onEdit={() => { const d = detail!; setDetail(null); openEdit(d); }}
+        onDelete={() => { const d = detail!; setDetail(null); setDeleteTarget(d); }}
+      />
 
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Editar Jogo' : 'Novo Jogo Zerado'} width="max-w-3xl">
         <div className="grid grid-cols-2 gap-4">
@@ -380,7 +383,7 @@ export default function CompletedGamesPage() {
               <img src={formData.cover_url} alt="" className="w-20 h-28 object-cover rounded-lg shrink-0 bg-dark-700" />
               <div className="min-w-0 flex-1">
                 {formData.developer && (
-                  <p className="text-xs text-dark-400 mb-1">🏢 {formData.developer}</p>
+                  <p className="text-xs text-dark-400 mb-1">{formData.developer}</p>
                 )}
                 {formData.description && (
                   <p className="text-xs text-dark-400 line-clamp-4 leading-relaxed">{formData.description}</p>
@@ -425,7 +428,7 @@ export default function CompletedGamesPage() {
           <div className="flex items-center gap-6">
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={formData.is_gold} onChange={e => setFormData(f => ({ ...f, is_gold: e.target.checked }))} className="accent-yellow-400 w-4 h-4" />
-              <span className="text-sm text-dark-200">🏆 Gold / Platina</span>
+              <span className="text-sm text-dark-200">Gold / Platina</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -435,7 +438,7 @@ export default function CompletedGamesPage() {
                 onChange={e => setFormData(f => ({ ...f, mission_complete: e.target.checked }))}
                 className="accent-green-400 w-4 h-4 disabled:opacity-50"
               />
-              <span className="text-sm text-dark-200">✔ Missão Completa</span>
+              <span className="text-sm text-dark-200">Missão completa</span>
             </label>
             {!(formData as any).mission_id && (
               <span className="text-xs text-dark-400">Selecione uma missão para habilitar esse marcador.</span>
@@ -449,6 +452,6 @@ export default function CompletedGamesPage() {
       </Modal>
 
       <ConfirmDialog isOpen={!!deleteTarget} onClose={() => setDeleteTarget(null)} onConfirm={deleteItem} title="Excluir Jogo" message={`Excluir "${deleteTarget?.name}"?`} />
-    </div>
+    </Page>
   );
 }

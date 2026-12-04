@@ -1,22 +1,6 @@
-import React from 'react';
-import {
-  LayoutDashboard,
-  Activity,
-  BarChart3,
-  Radar,
-  Gamepad2,
-  ListTodo,
-  Layers,
-  Target,
-  Trophy,
-  Flag,
-  Film,
-  Tv,
-  Play,
-  BookOpen,
-  Library,
-  Settings,
-} from 'lucide-react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import AppMark from './AppMark';
+import { TileIcon } from './aero/Sprite';
 import { version } from '../../package.json';
 import { MediaSection } from '../types';
 
@@ -28,76 +12,103 @@ interface SidebarProps {
 interface NavItem {
   id: MediaSection;
   label: string;
-  icon: React.ReactNode;
+  icon: string;
   group: string;
+  count?: string;
 }
 
 const navItems: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} />, group: 'Geral' },
-  { id: 'in-progress', label: 'Em Andamento', icon: <Activity size={18} />, group: 'Geral' },
-  { id: 'statistics', label: 'Estatísticas', icon: <BarChart3 size={18} />, group: 'Geral' },
-  { id: 'radar', label: 'Radar de Hábitos', icon: <Radar size={18} />, group: 'Geral' },
-  { id: 'games-completed', label: 'Jogos Zerados', icon: <Gamepad2 size={18} />, group: 'Jogos' },
-  { id: 'games-backlog', label: 'Backlog', icon: <ListTodo size={18} />, group: 'Jogos' },
-  { id: 'games-series', label: 'Séries de Jogos', icon: <Layers size={18} />, group: 'Jogos' },
-  { id: 'missions', label: 'Missões', icon: <Target size={18} />, group: 'Jogos' },
-  { id: 'movies', label: 'Filmes', icon: <Film size={18} />, group: 'Mídia' },
-  { id: 'tv-shows', label: 'Séries', icon: <Tv size={18} />, group: 'Mídia' },
-  { id: 'anime', label: 'Animes', icon: <Play size={18} />, group: 'Mídia' },
-  { id: 'manga', label: 'Mangás', icon: <BookOpen size={18} />, group: 'Mídia' },
-  { id: 'books', label: 'Livros', icon: <Library size={18} />, group: 'Mídia' },
-  { id: 'challenge', label: 'Desafio Anual', icon: <Flag size={18} />, group: 'Sistema' },
-  { id: 'achievements', label: 'Conquistas', icon: <Trophy size={18} />, group: 'Sistema' },
-  { id: 'settings', label: 'Configurações', icon: <Settings size={18} />, group: 'Sistema' },
+  { id: 'dashboard', label: 'Painel', icon: 'i-panel', group: 'Geral' },
+  { id: 'in-progress', label: 'Em andamento', icon: 'i-prog', group: 'Geral', count: 'progress' },
+  { id: 'statistics', label: 'Estatísticas', icon: 'i-stats', group: 'Geral' },
+  { id: 'radar', label: 'Radar de hábitos', icon: 'i-radar', group: 'Geral' },
+  { id: 'games-completed', label: 'Zerados', icon: 'i-game', group: 'Jogos', count: 'completed_games' },
+  { id: 'games-backlog', label: 'Backlog', icon: 'i-backlog', group: 'Jogos', count: 'game_backlog' },
+  { id: 'games-series', label: 'Séries de jogos', icon: 'i-saga', group: 'Jogos', count: 'game_series' },
+  { id: 'missions', label: 'Missões', icon: 'i-mission', group: 'Jogos', count: 'main_missions' },
+  { id: 'movies', label: 'Filmes', icon: 'i-film', group: 'Mídia', count: 'movies' },
+  { id: 'tv-shows', label: 'Séries', icon: 'i-tv', group: 'Mídia', count: 'tv_shows' },
+  { id: 'anime', label: 'Animes', icon: 'i-play', group: 'Mídia', count: 'animes' },
+  { id: 'manga', label: 'Mangás', icon: 'i-manga', group: 'Mídia', count: 'manga' },
+  { id: 'books', label: 'Livros', icon: 'i-book', group: 'Mídia', count: 'books' },
+  { id: 'challenge', label: 'Desafio anual', icon: 'i-challenge', group: 'Sistema' },
+  { id: 'achievements', label: 'Conquistas', icon: 'i-trophy', group: 'Sistema', count: 'achievements' },
+  { id: 'settings', label: 'Configurações', icon: 'i-gear', group: 'Sistema' },
 ];
+
+const COUNT_SQL = `SELECT
+  (SELECT COUNT(*) FROM completed_games) AS completed_games,
+  (SELECT COUNT(*) FROM game_backlog) AS game_backlog,
+  (SELECT COUNT(*) FROM game_series) AS game_series,
+  (SELECT COUNT(*) FROM main_missions) AS main_missions,
+  (SELECT COUNT(*) FROM movies) AS movies,
+  (SELECT COUNT(*) FROM tv_shows) AS tv_shows,
+  (SELECT COUNT(*) FROM animes) AS animes,
+  (SELECT COUNT(*) FROM manga) AS manga,
+  (SELECT COUNT(*) FROM books) AS books,
+  (SELECT COUNT(*) FROM achievements WHERE unlocked_at IS NOT NULL) AS achievements,
+  (SELECT COUNT(*) FROM game_backlog WHERE currently_playing = 1)
+   + (SELECT COUNT(*) FROM tv_shows WHERE status = 'Assistindo')
+   + (SELECT COUNT(*) FROM animes WHERE status = 'Assistindo')
+   + (SELECT COUNT(*) FROM manga WHERE status = 'Lendo')
+   + (SELECT COUNT(*) FROM books WHERE status = 'Lendo') AS progress`;
 
 export default function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
   const groups = [...new Set(navItems.map(i => i.group))];
+  const asideRef = useRef<HTMLElement>(null);
+  const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+
+  const loadCounts = useCallback(() => {
+    window.api.db.queryOne(COUNT_SQL).then((r: Record<string, number> | null) => r && setCounts(r)).catch(() => {});
+  }, []);
+  useEffect(() => {
+    loadCounts();
+    return window.api.db.onChange(loadCounts);
+  }, [loadCounts]);
+
+  // Uma pílula azul que desliza até o item escolhido (só se move quando a pessoa navega)
+  useLayoutEffect(() => {
+    const aside = asideRef.current;
+    const el = aside?.querySelector<HTMLElement>(`[data-section="${activeSection}"]`);
+    if (!aside || !el) return;
+    const a = aside.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    setPill({ top: r.top - a.top + aside.scrollTop, height: r.height });
+  }, [activeSection]);
 
   return (
-    <aside className="w-56 bg-dark-900/80 border-r border-dark-700/50 flex flex-col shrink-0">
-      {/* Logo */}
-      <div className="p-5 pb-3">
-        <h1 className="text-lg font-bold text-gradient">LoreKeeper</h1>
-        <p className="text-xs text-dark-400 mt-0.5">Rastreador de mídias</p>
+    <aside ref={asideRef} className="aero-side w-[236px] shrink-0 overflow-y-auto">
+      <div className={`pill ${pill ? 'ready' : ''}`} aria-hidden="true" style={pill ? { top: pill.top, height: pill.height } : undefined} />
+      <div className="aero-brand">
+        <span id="lk-mark"><AppMark size={38} /></span>
+        <b>LoreKeeper</b>
       </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 px-3 py-2 space-y-4 overflow-y-auto">
+      <nav className="flex flex-col gap-4" aria-label="Seções">
         {groups.map(group => (
-          <div key={group}>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-dark-400 px-3 mb-1.5">
-              {group}
-            </p>
-            <div className="space-y-0.5">
-              {navItems
-                .filter(i => i.group === group)
-                .map(item => (
-                  <button
-                    key={item.id}
-                    onClick={() => onSectionChange(item.id)}
-                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200
-                      ${
-                        activeSection === item.id
-                          ? 'bg-accent-500/15 text-accent-400 shadow-sm'
-                          : 'text-dark-300 hover:text-dark-100 hover:bg-dark-700/50'
-                      }`}
-                  >
-                    <span className={activeSection === item.id ? 'text-accent-400' : 'text-dark-400'}>
-                      {item.icon}
-                    </span>
-                    {item.label}
-                  </button>
-                ))}
-            </div>
+          <div className="grp" key={group}>
+            <p>{group}</p>
+            {navItems.filter(i => i.group === group).map(item => {
+              const active = activeSection === item.id;
+              const n = item.count ? counts[item.count] : undefined;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-section={item.id}
+                  onClick={() => onSectionChange(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`ni ${active ? 'on' : ''}`}
+                >
+                  <span className="l"><TileIcon id={item.icon} />{item.label}</span>
+                  {n !== undefined && n > 0 && <em>{String(n).padStart(2, '0')}</em>}
+                </button>
+              );
+            })}
           </div>
         ))}
       </nav>
-
-      {/* Footer */}
-      <div className="p-4 border-t border-dark-700/50">
-        <p className="text-[10px] text-dark-500 text-center">v{version} • Feito com ♥</p>
-      </div>
+      <div className="ver" style={{ marginTop: 'auto' }}><span>LoreKeeper</span><span className="dot">v{version}</span></div>
     </aside>
   );
 }

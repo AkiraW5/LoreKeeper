@@ -1,8 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Radar as RadarIcon, Heart, Gamepad2, Swords, Star, Gauge, Clock, Compass,
-  Telescope, TrendingUp, Trophy, Hourglass, Zap, Crown, RotateCcw, CalendarRange,
-} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { PageHead, Win, Empty, Loading, Page, N } from '../components/aero';
 import { GAME_GENRES } from '../types';
 import { parseTimeToSeconds } from '../lib/utils';
 
@@ -17,14 +14,16 @@ function parseDateSafe(raw: any): Date | null {
 }
 
 interface Card {
-  icon: React.ReactNode;
-  color: string;
   title: string;
   value?: string;
   message: string;
 }
 
 interface RadarData {
+  axes: [string, number][];
+  type: string;
+  typeText: string;
+  total: number;
   profile: Card[];
   suggestions: Card[];
   facts: Card[];
@@ -87,61 +86,84 @@ function build(games: any[], backlog: any[]): RadarData {
 
   // ---------- PERFIL ----------
   const profile: Card[] = [];
-  if (favG) profile.push({ icon: <Heart size={18} />, color: '#ec4899', title: 'Gênero favorito', value: favG[0], message: `${favG[1].count} jogos (${Math.round(favG[1].count / total * 100)}% do total).` });
-  if (favP) profile.push({ icon: <Gamepad2 size={18} />, color: '#22c55e', title: 'Plataforma da casa', value: favP[0], message: `${favP[1].count} jogos zerados aqui.` });
-  if (total > 0) profile.push({ icon: <Swords size={18} />, color: '#ef4444', title: 'Perfil de dificuldade', value: `${aaaPct}%`, message: aaaPct >= 40 ? 'Você vive no hard mode — AA/AAA dominam.' : aaaPct >= 15 ? 'Curte um desafio na medida certa.' : 'Prefere uma jornada mais tranquila.' });
-  if (ratingN > 0) profile.push({ icon: <Star size={18} />, color: '#eab308', title: 'Como você avalia', value: avgRating.toFixed(1), message: avgRating >= 8.5 ? 'Coração mole: você é generoso com as notas.' : avgRating >= 6.5 ? 'Crítico equilibrado.' : 'Exigente — difícil te impressionar.' });
-  if (total > 0) profile.push({ icon: <Gauge size={18} />, color: '#3b82f6', title: 'Seu ritmo', value: `${pace.toFixed(1)}/mês`, message: `Cerca de ${pace.toFixed(1)} jogos por mês ativo.` });
-  if (total > 0) profile.push({ icon: <Hourglass size={18} />, color: '#a855f7', title: 'Tipo de jogador', value: avgHours >= 40 ? 'Maratonista' : avgHours >= 15 ? 'Equilibrado' : 'Direto ao ponto', message: `Média de ${avgHours.toFixed(0)}h por jogo.` });
+  if (favG) profile.push({ title: 'Gênero favorito', value: favG[0], message: `${favG[1].count} jogos (${Math.round(favG[1].count / total * 100)}% do total).` });
+  if (favP) profile.push({ title: 'Plataforma da casa', value: favP[0], message: `${favP[1].count} jogos zerados aqui.` });
+  if (total > 0) profile.push({ title: 'Perfil de dificuldade', value: `${aaaPct}%`, message: aaaPct >= 40 ? 'Você vive no hard mode — AA/AAA dominam.' : aaaPct >= 15 ? 'Curte um desafio na medida certa.' : 'Prefere uma jornada mais tranquila.' });
+  if (ratingN > 0) profile.push({ title: 'Como você avalia', value: avgRating.toFixed(1), message: avgRating >= 8.5 ? 'Coração mole: você é generoso com as notas.' : avgRating >= 6.5 ? 'Crítico equilibrado.' : 'Exigente — difícil te impressionar.' });
+  if (total > 0) profile.push({ title: 'Seu ritmo', value: `${pace.toFixed(1)}/mês`, message: `Cerca de ${pace.toFixed(1)} jogos por mês ativo.` });
+  if (total > 0) profile.push({ title: 'Tipo de jogador', value: avgHours >= 40 ? 'Maratonista' : avgHours >= 15 ? 'Equilibrado' : 'Direto ao ponto', message: `Média de ${avgHours.toFixed(0)}h por jogo.` });
 
   // ---------- SUGESTÕES ----------
   const suggestions: Card[] = [];
   const neglP = [...platStat.entries()].filter(([, s]) => s.count >= 2 && s.last > 0).sort((a, b) => a[1].last - b[1].last)[0];
-  if (neglP && monthsAgo(neglP[1].last) >= 3) suggestions.push({ icon: <Clock size={18} />, color: '#3b82f6', title: 'Bate uma saudade?', message: `Faz ${monthsAgo(neglP[1].last)} meses que você não zera nada no ${neglP[0]}. Que tal voltar?` });
+  if (neglP && monthsAgo(neglP[1].last) >= 3) suggestions.push({ title: 'Bate uma saudade?', message: `Faz ${monthsAgo(neglP[1].last)} meses que você não zera nada no ${neglP[0]}. Que tal voltar?` });
 
   const neglG = [...genreStat.entries()].filter(([, s]) => s.count >= 2 && s.last > 0).sort((a, b) => a[1].last - b[1].last)[0];
-  if (neglG && monthsAgo(neglG[1].last) >= 4 && (!favG || neglG[0] !== favG[0])) suggestions.push({ icon: <RotateCcw size={18} />, color: '#a855f7', title: 'Resgate um gênero', message: `Seu último ${neglG[0]} foi há ${monthsAgo(neglG[1].last)} meses. Bora revisitar?` });
+  if (neglG && monthsAgo(neglG[1].last) >= 4 && (!favG || neglG[0] !== favG[0])) suggestions.push({ title: 'Resgate um gênero', message: `Seu último ${neglG[0]} foi há ${monthsAgo(neglG[1].last)} meses. Bora revisitar?` });
 
   const hot = [...recentGenre.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (hot && hot[1] >= 2) suggestions.push({ icon: <TrendingUp size={18} />, color: '#f59e0b', title: 'Sua fase atual', message: `Você tá numa vibe ${hot[0]}: ${hot[1]} zerados nos últimos 3 meses. Aproveite o embalo!` });
+  if (hot && hot[1] >= 2) suggestions.push({ title: 'Sua fase atual', message: `Você tá numa vibe ${hot[0]}: ${hot[1]} zerados nos últimos 3 meses. Aproveite o embalo!` });
 
   const unexplored = GAME_GENRES.filter(g => !genreStat.has(g));
-  if (unexplored.length) suggestions.push({ icon: <Telescope size={18} />, color: '#06b6d4', title: 'Território inexplorado', message: `Você nunca zerou um jogo de ${unexplored[0]}${unexplored[1] ? ` ou ${unexplored[1]}` : ''}. Topa o desafio?` });
+  if (unexplored.length) suggestions.push({ title: 'Território inexplorado', message: `Você nunca zerou um jogo de ${unexplored[0]}${unexplored[1] ? ` ou ${unexplored[1]}` : ''}. Topa o desafio?` });
 
   const comeback = [...backlog].filter((b: any) => !b.currently_playing).sort((a: any, b: any) => (Number(b.desire_level) || 0) - (Number(a.desire_level) || 0))[0];
-  if (comeback) suggestions.push({ icon: <Zap size={18} />, color: '#22c55e', title: 'Tá te esperando', message: `"${comeback.name}" tá no backlog com vontade ${comeback.desire_level || '?'}/5. Hora de começar?` });
+  if (comeback) suggestions.push({ title: 'Tá te esperando', message: `"${comeback.name}" tá no backlog com vontade ${comeback.desire_level || '?'}/5. Hora de começar?` });
 
   // ---------- CURIOSIDADES ----------
   const facts: Card[] = [];
-  if (longest) facts.push({ icon: <Hourglass size={18} />, color: '#8b5cf6', title: 'Sua maratona', value: fmtH(longest.sec), message: `${longest.name} foi seu jogo mais longo.` });
-  if (fastest && (!longest || fastest.name !== longest.name)) facts.push({ icon: <Zap size={18} />, color: '#06b6d4', title: 'Rapidinho', value: fmtH(fastest.sec), message: `${fastest.name} foi o mais curto que você zerou.` });
+  if (longest) facts.push({ title: 'Sua maratona', value: fmtH(longest.sec), message: `${longest.name} foi seu jogo mais longo.` });
+  if (fastest && (!longest || fastest.name !== longest.name)) facts.push({ title: 'Rapidinho', value: fmtH(fastest.sec), message: `${fastest.name} foi o mais curto que você zerou.` });
   const bestYear = [...yearCount.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (bestYear) facts.push({ icon: <CalendarRange size={18} />, color: '#f59e0b', title: 'Seu melhor ano', value: String(bestYear[0]), message: `${bestYear[1]} jogos zerados — seu recorde anual.` });
-  if (hours11 > 0) facts.push({ icon: <Crown size={18} />, color: '#eab308', title: 'Jogos da vida', value: String(hours11), message: `${hours11} ${hours11 === 1 ? 'jogo recebeu' : 'jogos receberam'} sua nota máxima (11).` });
+  if (bestYear) facts.push({ title: 'Seu melhor ano', value: String(bestYear[0]), message: `${bestYear[1]} jogos zerados — seu recorde anual.` });
+  if (hours11 > 0) facts.push({ title: 'Jogos da vida', value: String(hours11), message: `${hours11} ${hours11 === 1 ? 'jogo recebeu' : 'jogos receberam'} sua nota máxima (11).` });
   const bestPlat = [...platStat.entries()].filter(([, s]) => s.ratingN >= 3).map(([k, s]) => ({ k, avg: s.ratingSum / s.ratingN })).sort((a, b) => b.avg - a.avg)[0];
-  if (bestPlat) facts.push({ icon: <Trophy size={18} />, color: '#22c55e', title: 'Plataforma mais querida', value: bestPlat.k, message: `Maior nota média: ${bestPlat.avg.toFixed(1)}/11.` });
-  if (totalHours > 24) facts.push({ icon: <Clock size={18} />, color: '#3b82f6', title: 'Tempo de vida investido', value: `${Math.round(totalHours)}h`, message: `Equivale a cerca de ${Math.round(totalHours / 24)} dias inteiros de jogo.` });
+  if (bestPlat) facts.push({ title: 'Plataforma mais querida', value: bestPlat.k, message: `Maior nota média: ${bestPlat.avg.toFixed(1)}/11.` });
+  if (totalHours > 24) facts.push({ title: 'Tempo de vida investido', value: `${Math.round(totalHours)}h`, message: `Equivale a cerca de ${Math.round(totalHours / 24)} dias inteiros de jogo.` });
 
-  return { profile, suggestions, facts, hasGames: total > 0 };
+  // ---------- RADAR ----------
+  const clamp = (n: number) => Math.max(0, Math.min(1, n));
+  const times = games.map((g: any) => parseDateSafe(g.completion_date)?.getTime() || 0).filter(Boolean);
+  const spanMonths = times.length ? Math.max(1, Math.round((Math.max(...times) - Math.min(...times)) / (30 * 86400000)) + 1) : 1;
+  const axes: [string, number][] = [
+    ['Duração', clamp(avgHours / 50)],
+    ['Dificuldade', clamp((aaaPct / 100) * 1.6)],
+    ['Variedade', clamp(genreStat.size / Math.max(6, Math.min(GAME_GENRES.length, 14)))],
+    ['Constância', clamp(months.size / spanMonths)],
+    ['Nota', clamp(avgRating / 11)],
+    ['Backlog', clamp(total / Math.max(1, total + backlog.length))],
+  ];
+  const longGames = avgHours >= 40;
+  const type = !total ? 'Jogador em formação' : `${longGames ? 'Maratonista' : avgHours >= 15 ? 'Explorador' : 'Caçador de finais'}${favG ? ` de ${favG[0]}` : ''}`;
+  const strong = [...axes].sort((a, b) => b[1] - a[1])[0];
+  const weak = [...axes].sort((a, b) => a[1] - b[1])[0];
+  const typeText = total
+    ? `Média de ${avgHours.toFixed(0)}h por jogo, ${pace.toFixed(1)} jogos por mês ativo. Ponto forte: ${strong[0].toLowerCase()}. Ponto fraco: ${weak[0].toLowerCase()}.`
+    : 'Registre alguns jogos e o radar começa a te conhecer.';
+
+  return { axes, type, typeText, total, profile, suggestions, facts, hasGames: total > 0 };
 }
 
-function CardGrid({ cards }: { cards: Card[] }) {
+function RadarSVG({ axes }: { axes: [string, number][] }) {
+  const W = 320, H = 300, cx = 160, cy = 150, R = 104;
+  const pt = (i: number, r: number): [number, number] => {
+    const a = -Math.PI / 2 + (i * Math.PI * 2) / axes.length;
+    return [cx + Math.cos(a) * R * r, cy + Math.sin(a) * R * r];
+  };
+  const ring = (r: number) => axes.map((_, i) => pt(i, r).join(',')).join(' ');
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-      {cards.map((c, i) => (
-        <div key={i} className="rounded-2xl border p-4 flex items-start gap-3.5 relative overflow-hidden transition-all hover:shadow-lg"
-          style={{ borderColor: `${c.color}33`, background: `linear-gradient(135deg, ${c.color}14, transparent 72%)` }}>
-          <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${c.color}22`, color: c.color }}>
-            {c.icon}
-          </div>
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-dark-400">{c.title}</p>
-            {c.value && <p className="text-lg font-black text-dark-100 leading-tight mt-0.5 truncate">{c.value}</p>}
-            <p className="text-xs text-dark-400 mt-0.5 leading-relaxed">{c.message}</p>
-          </div>
-        </div>
-      ))}
-    </div>
+    <svg className="radar" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Radar: ${axes.map(a => `${a[0]} ${Math.round(a[1] * 100)}`).join(', ')}`}>
+      {[0.33, 0.66, 1].map(r => <polygon key={r} points={ring(r)} className="rg" />)}
+      {axes.map((_, i) => { const [x, y] = pt(i, 1); return <line key={i} x1={cx} y1={cy} x2={x} y2={y} className="rg" />; })}
+      <g className="rp" style={{ transformOrigin: `${cx}px ${cy}px` }}>
+        <polygon points={axes.map((a, i) => pt(i, Math.max(0.04, a[1])).join(',')).join(' ')} className="rf" />
+        {axes.map((a, i) => { const [x, y] = pt(i, Math.max(0.04, a[1])); return <circle key={i} cx={x} cy={y} r={4} className="rd" />; })}
+      </g>
+      {axes.map((a, i) => {
+        const [x, y] = pt(i, 1.2);
+        return <text key={a[0]} x={x} y={y + 4} textAnchor={Math.abs(x - cx) < 8 ? 'middle' : x < cx ? 'end' : 'start'} className="rl">{a[0]}</text>;
+      })}
+    </svg>
   );
 }
 
@@ -158,42 +180,53 @@ export default function RadarPage() {
     setData(build(games, backlog));
   }
 
-  const sections = useMemo(() => data ? [
-    { key: 'profile', label: 'Seu Perfil', icon: <Gauge size={16} />, desc: 'quem você é como jogador', cards: data.profile },
-    { key: 'suggestions', label: 'Sugestões', icon: <Compass size={16} />, desc: 'o que tentar a seguir', cards: data.suggestions },
-    { key: 'facts', label: 'Curiosidades', icon: <Star size={16} />, desc: 'fatos do seu histórico', cards: data.facts },
-  ] : [], [data]);
+  if (!data) return <Page><Loading /></Page>;
+  const ficha = [...data.profile, ...data.facts];
 
   return (
-    <div className="p-6 h-full overflow-y-auto space-y-6">
-      <section className="rounded-3xl border border-dark-700/60 bg-dark-900/70 p-6 relative overflow-hidden">
-        <div className="absolute -top-20 -right-16 w-56 h-56 rounded-full bg-accent-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-12 w-56 h-56 rounded-full bg-pink-500/10 blur-3xl pointer-events-none" />
-        <div className="relative">
-          <p className="text-xs uppercase tracking-[0.25em] text-dark-400 flex items-center gap-2"><RadarIcon size={13} /> Radar de Hábitos</p>
-          <h1 className="mt-2 text-2xl md:text-3xl font-bold text-dark-100">Quem você é <span className="text-gradient">jogando</span>.</h1>
-          <p className="mt-2 text-dark-300 text-sm">Leituras do seu histórico: gostos, padrões e ideias do que encarar a seguir.</p>
+    <Page>
+      <PageHead title="Radar de hábitos" meta={[<>o que seus <N>{data.total}</N> jogos dizem sobre você</>]} />
+      {!data.hasGames ? (
+        <div style={{ marginTop: 22 }}>
+          <Win title="Quem você é" hot>
+            <Empty title="Ainda não há jogos zerados para analisar" text="Registre alguns jogos e o radar começa a te conhecer." />
+          </Win>
         </div>
-      </section>
-
-      {data && !data.hasGames && (
-        <div className="text-center text-dark-400 py-16">
-          <RadarIcon size={48} className="mx-auto mb-3 text-dark-600" />
-          <p>Ainda não há jogos zerados para analisar.</p>
-          <p className="text-xs mt-1">Registre alguns jogos e o radar começa a te conhecer.</p>
-        </div>
-      )}
-
-      {sections.filter(s => s.cards.length > 0).map(s => (
-        <section key={s.key}>
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-accent-400">{s.icon}</span>
-            <h2 className="text-sm font-semibold text-dark-200">{s.label}</h2>
-            <span className="text-xs text-dark-500">— {s.desc}</span>
+      ) : (
+        <>
+          <div className="cols" style={{ marginTop: 22 }}>
+            <Win title="Quem você é" hot i={0}>
+              <div className="who">
+                <div>
+                  <p className="note">Tipo de jogador</p>
+                  <h3 className="who-t">{data.type}</h3>
+                  <p className="note">{data.typeText}</p>
+                </div>
+                <RadarSVG axes={data.axes} />
+              </div>
+            </Win>
+            <Win title="Ficha" meta={String(ficha.length).padStart(2, '0')} i={1}>
+              <table><tbody>
+                {ficha.map(f => (
+                  <tr key={f.title} title={f.message}>
+                    <td style={{ color: 'var(--faint)' }}>{f.title}</td>
+                    <td className={`n ${f.value && /\d/.test(f.value) ? 'dot' : ''}`}>{f.value}</td>
+                  </tr>
+                ))}
+              </tbody></table>
+            </Win>
           </div>
-          <CardGrid cards={s.cards} />
-        </section>
-      ))}
-    </div>
+          {data.suggestions.length > 0 && (
+            <Win title="Sugestões" meta={String(data.suggestions.length).padStart(2, '0')} i={2} className="sec">
+              <div className="sug">
+                {data.suggestions.map(sg => (
+                  <div className="sg" key={sg.title}><b>{sg.title}</b><p>{sg.message}</p></div>
+                ))}
+              </div>
+            </Win>
+          )}
+        </>
+      )}
+    </Page>
   );
 }

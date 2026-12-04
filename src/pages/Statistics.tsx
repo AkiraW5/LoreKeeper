@@ -1,17 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  BarChart3, Gamepad2, Clock, Trophy, Star, Layers, CalendarRange,
-} from 'lucide-react';
-import {
-  BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-} from 'recharts';
+import React, { useEffect, useState } from 'react';
+import { PageHead, Tabs, Win, Lcd, VBars, HBars, Mini, Empty, Loading, Page, N, pad2, fmt } from '../components/aero';
 import { parseTimeToSeconds } from '../lib/utils';
 
-const MEDIA_COLORS: Record<string, string> = {
-  games: '#22c55e', movies: '#a855f7', shows: '#ec4899', anime: '#ef4444', manga: '#f59e0b', books: '#06b6d4',
-};
-const DIFF_COLORS: Record<string, string> = { C: '#22c55e', B: '#3b82f6', A: '#eab308', AA: '#f97316', AAA: '#ef4444' };
+const DIFF_COLORS: Record<string, string> = { C: '#bfeaff', B: '#7fd6ff', A: '#48c6f0', AA: '#1683d8', AAA: '#0b62b3' };
+const MEDIA_LABEL: Record<string, string> = { games: 'Jogos', movies: 'Filmes', shows: 'Séries', anime: 'Animes', manga: 'Mangás', books: 'Livros' };
 
 function parseDateSafe(raw: any): Date | null {
   const s = String(raw || '').trim();
@@ -24,7 +16,6 @@ function parseDateSafe(raw: any): Date | null {
 }
 const yearOf = (raw: any): number | null => parseDateSafe(raw)?.getFullYear() ?? null;
 
-const tooltipStyle = { background: '#16161c', border: '1px solid #2a2a32', borderRadius: 12, fontSize: 12, color: '#e5e5e5' };
 
 interface Stats {
   kpis: { games: number; hours: number; platinums: number; avgRating: number; totalMedia: number; activeYears: number };
@@ -35,6 +26,7 @@ interface Stats {
   platTop: { name: string; value: number }[];
   difficulty: { name: string; value: number }[];
   mediaComparison: { name: string; value: number; key: string }[];
+  genreTable: { name: string; games: number; hours: number; rating: number }[];
 }
 
 export default function StatisticsPage() {
@@ -93,6 +85,16 @@ export default function StatisticsPage() {
       return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, value]) => ({ name, value }));
     };
     const genreTop = tally('genre');
+    const gmap = new Map<string, { games: number; sec: number; rsum: number; rn: number }>();
+    games.forEach((g: any) => {
+      const k = String(g.genre || '').trim(); if (!k) return;
+      const e = gmap.get(k) || { games: 0, sec: 0, rsum: 0, rn: 0 };
+      e.games++; e.sec += parseTimeToSeconds(g.play_time);
+      const r = Number(g.rating) || 0; if (r > 0) { e.rsum += r; e.rn++; }
+      gmap.set(k, e);
+    });
+    const genreTable = [...gmap.entries()].sort((a, b) => b[1].games - a[1].games).slice(0, 5)
+      .map(([name, e]) => ({ name, games: e.games, hours: Math.round(e.sec / 3600), rating: e.rn ? e.rsum / e.rn : 0 }));
     const platTop = tally('console');
 
     // Dificuldade
@@ -124,178 +126,103 @@ export default function StatisticsPage() {
         totalMedia: games.length + movies.length + shows.length + anime.length + manga.length + books.length,
         activeYears: activeYears.size,
       },
-      byYear, hoursByYear, ratingDist, genreTop, platTop, difficulty, mediaComparison,
+      byYear, hoursByYear, ratingDist, genreTop, platTop, difficulty, mediaComparison, genreTable,
     });
     setLoading(false);
   }
 
-  const kpiCards = useMemo(() => stats ? [
-    { icon: <Gamepad2 size={18} />, color: '#22c55e', label: 'Jogos zerados', value: stats.kpis.games },
-    { icon: <Clock size={18} />, color: '#3b82f6', label: 'Horas de jogo', value: `${stats.kpis.hours}h` },
-    { icon: <Trophy size={18} />, color: '#eab308', label: 'Platinas / 100%', value: stats.kpis.platinums },
-    { icon: <Star size={18} />, color: '#ec4899', label: 'Nota média', value: stats.kpis.avgRating || '—' },
-    { icon: <Layers size={18} />, color: '#a855f7', label: 'Total de mídias', value: stats.kpis.totalMedia },
-    { icon: <CalendarRange size={18} />, color: '#06b6d4', label: 'Anos ativos', value: stats.kpis.activeYears },
-  ] : [], [stats]);
+  const [filter, setFilter] = useState<'all' | 'games' | 'media'>('all');
 
-  if (loading) {
-    return <div className="flex items-center justify-center h-full"><div className="animate-spin w-8 h-8 border-2 border-accent-500 border-t-transparent rounded-full" /></div>;
-  }
+  if (loading) return <Page><Loading /></Page>;
   if (!stats) return null;
 
+  const years = stats.byYear.map(y => y.year);
+  const keys = (['games', 'movies', 'shows', 'anime', 'manga', 'books'] as const)
+    .filter(k => (filter === 'all' || (filter === 'games' ? k === 'games' : k !== 'games')) && stats.byYear.some(y => y[k] > 0));
+  const series = keys.map(k => ({ k, values: stats.byYear.map(y => y[k] as number) }));
+  const total = (vals: number[]) => vals.reduce((a, b) => a + b, 0);
+  const leader = [...series].sort((a, b) => total(b.values) - total(a.values))[0];
+  const multTitle = !leader
+    ? 'Seus números aparecem aqui conforme você concluir coisas'
+    : series.length === 1
+      ? `${MEDIA_LABEL[leader.k]}: ${total(leader.values)} concluídos de ${years[0]} a ${years[years.length - 1]}`
+      : `${MEDIA_LABEL[leader.k]} puxam o volume: ${total(leader.values)} concluídos`;
+  const rated = stats.ratingDist.filter(r => r.jogos > 0).reverse();
+  const topRating = rated.reduce((b, r, i) => (r.jogos > rated[b].jogos ? i : b), 0);
+  const topDiff = stats.difficulty.reduce((b, r, i) => (r.value > stats.difficulty[b].value ? i : b), 0);
+  const media = [...stats.mediaComparison].sort((a, b) => b.value - a.value);
+  const done = stats.mediaComparison.reduce((a, m) => a + m.value, 0);
+
   return (
-    <div className="p-6 h-full overflow-y-auto space-y-6">
-      {/* Hero */}
-      <section className="rounded-3xl border border-dark-700/60 bg-dark-900/70 p-6 relative overflow-hidden">
-        <div className="absolute -top-20 -right-16 w-56 h-56 rounded-full bg-accent-500/10 blur-3xl pointer-events-none" />
-        <div className="relative">
-          <p className="text-xs uppercase tracking-[0.25em] text-dark-400 flex items-center gap-2"><BarChart3 size={13} /> Estatísticas</p>
-          <h1 className="mt-2 text-2xl md:text-3xl font-bold text-dark-100">Seus números, <span className="text-gradient">em gráficos</span>.</h1>
-          <p className="mt-2 text-dark-300 text-sm">Tudo que você concluiu, visualizado por ano, nota, gênero, plataforma e mídia.</p>
-        </div>
-      </section>
+    <Page>
+      <PageHead
+        title="Estatísticas"
+        meta={[
+          <><N>{fmt(done)}</N> itens concluídos</>,
+          years.length ? <>de <N>{years[0]}</N> a <N>{years[years.length - 1]}</N></> : null,
+        ]}
+        tabs={<Tabs label="Filtrar estatísticas" value={filter} onChange={setFilter} items={[{ key: 'all', label: 'Tudo' }, { key: 'games', label: 'Jogos' }, { key: 'media', label: 'Mídias' }]} />}
+      />
 
-      {/* KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-        {kpiCards.map((k, i) => (
-          <div key={i} className="rounded-2xl border p-4" style={{ borderColor: `${k.color}30`, background: `linear-gradient(135deg, ${k.color}12, transparent 75%)` }}>
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: `${k.color}22`, color: k.color }}>{k.icon}</div>
-            <p className="text-2xl font-black text-dark-100 mt-2 leading-none">{k.value}</p>
-            <p className="text-[11px] text-dark-400 mt-1">{k.label}</p>
-          </div>
-        ))}
-      </div>
+      <Lcd
+        items={[
+          { value: stats.kpis.games, label: 'Jogos zerados' },
+          { value: fmt(stats.kpis.hours), unit: 'h', label: 'Horas de jogo' },
+          { value: pad2(stats.kpis.platinums), label: 'Platinas / 100%' },
+          { value: stats.kpis.avgRating ? String(stats.kpis.avgRating).replace('.', ',') : '—', label: 'Nota média' },
+          { value: stats.kpis.totalMedia, label: 'Total de mídias' },
+          { value: pad2(stats.kpis.activeYears), label: 'Anos ativos' },
+        ]}
+      />
 
-      {/* Conclusões por ano */}
-      <ChartCard title="Conclusões por ano" subtitle="todas as mídias">
-        <ResponsiveContainer width="100%" height={260}>
-          <BarChart data={stats.byYear}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#23232a" vertical={false} />
-            <XAxis dataKey="year" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={{ stroke: '#2a2a32' }} tickLine={false} />
-            <YAxis tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#ffffff08' }} />
-            {(['games', 'movies', 'shows', 'anime', 'manga', 'books'] as const).map(k => (
-              <Bar key={k} dataKey={k} stackId="a" fill={MEDIA_COLORS[k]} radius={k === 'books' ? [3, 3, 0, 0] : undefined as any} />
+      <Win hot title={multTitle} meta={years.length ? `${years[0]}–${years[years.length - 1]}` : ''} className="sec" i={0}>
+        <p className="note">Itens concluídos por ano, cada mídia na própria escala</p>
+        {series.length ? (
+          <div className="sm swap" key={filter}>
+            {series.map(sr => (
+              <div key={sr.k}>
+                <h3>{MEDIA_LABEL[sr.k]}<b>{total(sr.values)}</b></h3>
+                <Mini values={sr.values} />
+              </div>
             ))}
-          </BarChart>
-        </ResponsiveContainer>
-      </ChartCard>
+          </div>
+        ) : <Empty title="Nada concluído ainda" />}
+      </Win>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        {/* Horas por ano */}
-        <ChartCard title="Horas de jogo por ano">
-          <ResponsiveContainer width="100%" height={240}>
-            <AreaChart data={stats.hoursByYear}>
-              <defs>
-                <linearGradient id="hoursGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.6} />
-                  <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.04} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#23232a" vertical={false} />
-              <XAxis dataKey="year" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={{ stroke: '#2a2a32' }} tickLine={false} />
-              <YAxis tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: '#3b82f6', strokeOpacity: 0.3 }} />
-              <Area type="monotone" dataKey="horas" stroke="#3b82f6" strokeWidth={2} fill="url(#hoursGrad)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        {/* Distribuição de notas */}
-        <ChartCard title="Distribuição de notas" subtitle="jogos zerados">
-          <ResponsiveContainer width="100%" height={240}>
-            <BarChart data={stats.ratingDist}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#23232a" vertical={false} />
-              <XAxis dataKey="nota" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={{ stroke: '#2a2a32' }} tickLine={false} />
-              <YAxis tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#ffffff08' }} />
-              <Bar dataKey="jogos" radius={[3, 3, 0, 0]}>
-                {stats.ratingDist.map((r, i) => {
-                  const n = Number(r.nota);
-                  const fill = n >= 10 ? '#eab308' : n >= 8 ? '#22c55e' : n >= 6 ? '#3b82f6' : n >= 4 ? '#f97316' : '#ef4444';
-                  return <Cell key={i} fill={fill} />;
-                })}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        {/* Top gêneros */}
-        <ChartCard title="Top gêneros" subtitle="jogos">
-          <ResponsiveContainer width="100%" height={Math.max(180, stats.genreTop.length * 30)}>
-            <BarChart data={stats.genreTop} layout="vertical" margin={{ left: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#23232a" horizontal={false} />
-              <XAxis type="number" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <YAxis type="category" dataKey="name" tick={{ fill: '#c5c5cc', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#ffffff08' }} />
-              <Bar dataKey="value" fill="#a855f7" radius={[0, 4, 4, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        {/* Top plataformas */}
-        <ChartCard title="Top plataformas" subtitle="jogos">
-          <ResponsiveContainer width="100%" height={Math.max(180, stats.platTop.length * 30)}>
-            <BarChart data={stats.platTop} layout="vertical" margin={{ left: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#23232a" horizontal={false} />
-              <XAxis type="number" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <YAxis type="category" dataKey="name" tick={{ fill: '#c5c5cc', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#ffffff08' }} />
-              <Bar dataKey="value" fill="#22c55e" radius={[0, 4, 4, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        {/* Dificuldade */}
-        {stats.difficulty.length > 0 && (
-          <ChartCard title="Dificuldade dos jogos">
-            <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={stats.difficulty}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#23232a" vertical={false} />
-                <XAxis dataKey="name" tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={{ stroke: '#2a2a32' }} tickLine={false} />
-                <YAxis tick={{ fill: '#8a8a93', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#ffffff08' }} />
-                <Bar dataKey="value" radius={[3, 3, 0, 0]}>
-                  {stats.difficulty.map((d, i) => <Cell key={i} fill={DIFF_COLORS[d.name]} />)}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </ChartCard>
-        )}
-
-        {/* Comparativo de mídias */}
-        {stats.mediaComparison.length > 0 && (
-          <ChartCard title="Comparativo de mídias" subtitle="itens concluídos">
-            <ResponsiveContainer width="100%" height={240}>
-              <PieChart>
-                <Pie data={stats.mediaComparison} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={90} paddingAngle={2}>
-                  {stats.mediaComparison.map((m, i) => <Cell key={i} fill={MEDIA_COLORS[m.key]} stroke="#0a0a0e" strokeWidth={2} />)}
-                </Pie>
-                <Tooltip contentStyle={tooltipStyle} />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-2">
-              {stats.mediaComparison.map((m, i) => (
-                <span key={i} className="text-[11px] text-dark-400 flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm" style={{ background: MEDIA_COLORS[m.key] }} /> {m.name} ({m.value})
-                </span>
-              ))}
-            </div>
-          </ChartCard>
-        )}
+      <div className="cols3">
+        <Win title="Notas" meta={stats.kpis.games} i={1}>
+          <HBars rows={rated.map(r => ({ label: `Nota ${r.nota}`, value: r.jogos }))} hi={topRating} />
+        </Win>
+        <Win title="Dificuldade" meta={stats.difficulty.reduce((a, d) => a + d.value, 0)} i={2}>
+          <p className="note">Do céu claro (fácil) ao azul profundo (AAA)</p>
+          <HBars rows={stats.difficulty.map(d => ({ label: d.name, value: d.value }))} hi={topDiff} />
+        </Win>
+        <Win paper title="Mídias concluídas" meta={done} i={3}>
+          <HBars rows={media.map(m => ({ label: m.name, value: m.value }))} hi={0} />
+        </Win>
       </div>
-    </div>
-  );
-}
 
-function ChartCard({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
-  return (
-    <section className="stat-card">
-      <div className="flex items-baseline gap-2 mb-4">
-        <h3 className="text-sm font-semibold text-dark-200">{title}</h3>
-        {subtitle && <span className="text-xs text-dark-500">— {subtitle}</span>}
+      <div className="cols">
+        <Win title="Gêneros mais jogados" meta={`top ${stats.genreTable.length}`} i={4}>
+          {stats.genreTable.length ? (
+            <table>
+              <thead><tr><th>Gênero</th><th className="n">Jogos</th><th className="n">Horas</th><th className="n">Nota média</th></tr></thead>
+              <tbody>
+                {stats.genreTable.map(g => (
+                  <tr key={g.name}><td>{g.name}</td><td className="n dot">{g.games}</td><td className="n dot">{fmt(g.hours)}</td><td className="n dot">{g.rating ? g.rating.toFixed(1).replace('.', ',') : '—'}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <Empty title="Sem gêneros ainda" />}
+        </Win>
+        <Win title="Plataformas" meta={pad2(stats.platTop.length)} i={5}>
+          <HBars rows={stats.platTop.map(p => ({ label: p.name, value: p.value }))} hi={0} />
+        </Win>
       </div>
-      {children}
-    </section>
+
+      <Win title="Horas de jogo por ano" meta={`${fmt(stats.kpis.hours)} h`} className="sec" i={6}>
+        <VBars data={stats.hoursByYear.map(h => ({ label: h.year, value: h.horas }))} />
+      </Win>
+    </Page>
   );
 }

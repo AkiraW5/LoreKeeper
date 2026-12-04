@@ -1,8 +1,198 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/*
+  LoreKeeper: identidade "Aero".
+  Um organizador de 2005 feito com cuidado hoje: céu claro e plástico com brilho (Dia),
+  plástico azul translúcido com dígitos de CRT aqua (Noite).
+  Títulos em M PLUS Rounded 1c, interface em Hind, Doto (matriz de pontos) só para números.
+  Movimento só acontece por ação da pessoa; nada anima no hover.
+*/
+
+@custom-variant dark (&:is(.night *));
+@custom-variant day (&:is(:root:not(.night) *));
+
+/* As escalas dark-* e accent-* que as telas já usam passam a apontar para tokens que
+   mudam entre Dia e Noite. Assim cada classe existente acompanha o modo. */
+@theme inline {
+  --color-dark-50: var(--lk-50);
+  --color-dark-100: var(--lk-100);
+  --color-dark-200: var(--lk-200);
+  --color-dark-300: var(--lk-300);
+  --color-dark-400: var(--lk-400);
+  --color-dark-500: var(--lk-500);
+  --color-dark-600: var(--lk-600);
+  --color-dark-700: var(--lk-700);
+  --color-dark-800: var(--lk-800);
+  --color-dark-900: var(--lk-900);
+  --color-dark-950: var(--lk-950);
+
+  --color-accent-50: var(--lk-a50);
+  --color-accent-100: var(--lk-a100);
+  --color-accent-200: var(--lk-a200);
+  --color-accent-300: var(--lk-a300);
+  --color-accent-400: var(--lk-a400);
+  --color-accent-500: var(--lk-a500);
+  --color-accent-600: var(--lk-a600);
+  --color-accent-700: var(--lk-a700);
+  --color-accent-800: var(--lk-a800);
+  --color-accent-900: var(--lk-a900);
+  --color-accent: var(--lk-a500);
+
+  --color-sun: #ffb42e;
+  --color-sun-light: #ffd36b;
+  --color-gold: #ffb21f;
+  --color-platinum: #9fb4c8;
+}
+
+@theme {
+  --font-sans: 'Hind', system-ui, -apple-system, sans-serif;
+  --font-display: 'M PLUS Rounded 1c', 'Hind', system-ui, sans-serif;
+  --font-dot: 'Doto', ui-monospace, monospace;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-soft: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* ---------- Tokens: Dia ---------- */
+:root {
+  color-scheme: light;
+  --lk-950: #dff2ff; /* fundo (céu) */
+  --lk-900: #f4fbff; /* barra lateral, campos */
+  --lk-800: #ffffff; /* janelas */
+  --lk-700: #d6e8f5; /* linhas suaves, fundos afundados */
+  --lk-600: #a9cbe4; /* linhas fortes */
+  --lk-500: #8aa3b8;
+  --lk-400: #5f7d96; /* texto apagado */
+  --lk-300: #47657f; /* texto secundário */
+  --lk-200: #2b4a66;
+  --lk-100: #0d2a45; /* texto principal */
+  --lk-50: #08203a;
+
+  --lk-a50: #08487f;
+  --lk-a100: #08487f;
+  --lk-a200: #0b62b3;
+  --lk-a300: #0b62b3;
+  --lk-a400: #0b62b3; /* azul para texto sobre claro */
+  --lk-a500: #1683d8; /* azul LoreKeeper */
+  --lk-a600: #0b62b3;
+  --lk-a700: #08487f;
+  --lk-a800: #063a66;
+  --lk-a900: #042a4a;
+
+  --lk-title: #08487f;
+  --lk-aqua: #48c6f0;
+  --lk-lcd: #cfeee6;
+  --lk-lcd-ink: #0d3550;
+  --lk-gloss: linear-gradient(180deg, #7fd6ff 0%, #2a9fea 48%, #1683d8 52%, #1a8be0 100%);
+  --lk-gloss-edge: #0b62b3;
+  --lk-bar: linear-gradient(180deg, #f7fcff, #e2f1fb);
+  --lk-shadow: 0 6px 16px #0b62b326, 0 1px 2px #0b62b333;
+  --lk-ring: inset 0 0 0 3px #ffffff, inset 0 0 0 4px #cfe3f2;
+  --lk-chart-grid: #cfe3f2;
+  --lk-chart-axis: #5f7d96;
+  --lk-main-bg:
+    radial-gradient(#ffffff 1.6px, transparent 2px) 0 0 / 18px 18px,
+    linear-gradient(#ffffff40 1px, transparent 1px) 0 0 / 72px 72px,
+    linear-gradient(90deg, #ffffff40 1px, transparent 1px) 0 0 / 72px 72px,
+    linear-gradient(180deg, #f3fbff 0%, #cfeeff 55%, #a9dcff 100%);
+
+}
+
+/* As cores claras (-300/-400) da paleta do Tailwind são feitas para fundo escuro.
+   No Dia elas escurecem para manter contraste sobre o branco. */
+:root:not(.night) {
+  --color-red-300: #c81e1e;
+  --color-red-400: #c81e1e;
+  --color-orange-300: #b4520b;
+  --color-orange-400: #b4520b;
+  --color-amber-300: #a35a00;
+  --color-amber-400: #a35a00;
+  --color-yellow-300: #8a6100;
+  --color-yellow-400: #8a6100;
+  --color-green-300: #16793a;
+  --color-green-400: #16793a;
+  --color-emerald-300: #087a55;
+  --color-emerald-400: #087a55;
+  --color-teal-300: #0d7471;
+  --color-teal-400: #0d7471;
+  --color-cyan-300: #0b6f8c;
+  --color-cyan-400: #0b6f8c;
+  --color-sky-300: #0b62b3;
+  --color-sky-400: #0b62b3;
+  --color-blue-300: #0b62b3;
+  --color-blue-400: #0b62b3;
+  --color-pink-300: #b0245e;
+  --color-pink-400: #b0245e;
+  --color-rose-300: #b81f3f;
+  --color-rose-400: #b81f3f;
+}
+
+/* ---------- Tokens: Noite ---------- */
+:root.night {
+  color-scheme: dark;
+  --lk-950: #050b14;
+  --lk-900: #08111d;
+  --lk-800: #0b1726;
+  --lk-700: #17304a;
+  --lk-600: #24476a;
+  --lk-500: #4f7190;
+  --lk-400: #6f8fab;
+  --lk-300: #8fb0cc;
+  --lk-200: #b8d2e8;
+  --lk-100: #e4f1ff;
+  --lk-50: #f3f9ff;
+
+  --lk-a50: #e8f6ff;
+  --lk-a100: #cdeeff;
+  --lk-a200: #a6e0ff;
+  --lk-a300: #8fd8ff;
+  --lk-a400: #5cc4f7;
+  --lk-a500: #2a9fea;
+  --lk-a600: #1683d8;
+  --lk-a700: #0b62b3;
+  --lk-a800: #08487f;
+  --lk-a900: #052f55;
+
+  --lk-title: #eaf5ff;
+  --lk-lcd: #041522;
+  --lk-lcd-ink: #7fe3ff;
+  --lk-gloss: linear-gradient(180deg, #6fd0ff 0%, #2a9fea 48%, #1366b8 52%, #1a7fd0 100%);
+  --lk-gloss-edge: #5cc4f7;
+  --lk-bar: linear-gradient(180deg, #16304a, #0d1d30);
+  --lk-shadow: 0 0 0 1px #000, 0 10px 24px #000a;
+  --lk-ring: inset 0 0 0 3px #ffffff08, inset 0 0 0 4px #1d3a58, inset 0 1px 0 #ffffff22;
+  --lk-chart-grid: #17304a;
+  --lk-chart-axis: #6f8fab;
+  --lk-main-bg:
+    radial-gradient(#3aa8ff22 1px, transparent 1.3px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #050b14 0%, #06111f 55%, #071a2e 100%);
+}
+
+/* Roxo era a assinatura antiga; no Aero tudo fica na família azul/aqua. */
+:root {
+  --color-purple-300: var(--lk-a300);
+  --color-purple-400: var(--lk-a400);
+  --color-purple-500: var(--lk-a500);
+  --color-purple-600: var(--lk-a600);
+  --color-violet-400: var(--lk-a400);
+  --color-violet-500: var(--lk-a500);
+  --color-indigo-400: var(--lk-a400);
+  --color-indigo-500: var(--lk-a500);
+  --color-fuchsia-400: var(--lk-a400);
+  --color-fuchsia-500: var(--lk-a500);
+}
 
 @layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--lk-700);
+  }
+
   * {
     margin: 0;
     padding: 0;
@@ -11,27 +201,51 @@
 
   body {
     overflow: hidden;
+    font-size: 15px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  h1 {
+    color: var(--lk-title);
+  }
+
+  ::selection {
+    background: #1683d8;
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sun);
+    outline-offset: 2px;
   }
 
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 10px;
+    height: 10px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #1e1e22;
+    background: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #404040;
-    border-radius: 3px;
+    background: var(--lk-600);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 6px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #606060;
+    background: var(--lk-500);
+    border: 3px solid transparent;
+    background-clip: padding-box;
   }
 
-  /* Custom titlebar drag region */
+  /* Região de arrastar da barra de título */
   .titlebar-drag {
     -webkit-app-region: drag;
   }
@@ -41,60 +255,204 @@
   }
 }
 
-@layer components {
-  .stat-card {
-    @apply bg-dark-800/60 backdrop-blur-sm border border-dark-700/50 rounded-xl p-5 transition-all duration-300 hover:border-accent-500/30 hover:shadow-lg hover:shadow-accent-500/5;
-  }
+/* ---------- Componentes ---------- */
 
-  .btn-primary {
-    @apply px-4 py-2 bg-accent-500 hover:bg-accent-600 text-white font-medium rounded-lg transition-all duration-200 active:scale-95;
-  }
+/* Janela: moldura de 1px, aro interno, sombra. Sem brilho no hover. */
+@utility stat-card {
+  position: relative;
+  background: var(--lk-800);
+  border: 1px solid var(--lk-600);
+  border-radius: 14px;
+  padding: 1.25rem;
+  box-shadow: var(--lk-ring), var(--lk-shadow);
+}
 
-  .btn-secondary {
-    @apply px-4 py-2 bg-dark-700 hover:bg-dark-600 text-dark-100 font-medium rounded-lg transition-all duration-200 border border-dark-600 active:scale-95;
-  }
+@utility window-hot {
+  border-color: var(--lk-gloss-edge);
+}
 
-  .btn-danger {
-    @apply px-4 py-2 bg-red-600/80 hover:bg-red-600 text-white font-medium rounded-lg transition-all duration-200 active:scale-95;
-  }
+/* Barra de título de janela (opcional, para cartões com cabeçalho) */
+@utility window-bar {
+  background: var(--lk-bar);
+  border-bottom: 3px solid var(--lk-600);
+}
 
-  .input-field {
-    @apply w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-dark-100 placeholder-dark-400 focus:outline-none focus:border-accent-500 focus:ring-1 focus:ring-accent-500/30 transition-all duration-200;
-  }
 
-  .select-field {
-    @apply w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-dark-100 focus:outline-none focus:border-accent-500 focus:ring-1 focus:ring-accent-500/30 transition-all duration-200 cursor-pointer appearance-none;
-  }
 
-  .table-row {
-    @apply border-b border-dark-700/50 hover:bg-dark-800/50 transition-colors duration-150;
-  }
+@utility btn-danger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid #9b1c1c;
+  background: linear-gradient(180deg, #ff8a8a 0%, #e5484d 48%, #c8282e 52%, #d63a40 100%);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.875rem;
+  text-shadow: 0 1px 0 #9b1c1c;
+  box-shadow: inset 0 1px 0 #ffffffaa, 0 3px 6px #9b1c1c33;
+  transition: transform 380ms var(--ease-spring), filter 120ms;
+  &:hover { filter: brightness(1.07); }
+  &:active { transform: translateY(1px) scale(0.97); transition-duration: 120ms; }
+}
 
-  .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
-  }
+@utility input-field {
+  width: 100%;
+  padding: 0.5rem 0.85rem;
+  background: var(--inset);
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  color: var(--ink);
+  box-shadow: inset 0 2px 3px #0b62b31a;
+  transition: border-color 120ms, box-shadow 120ms;
+  &::placeholder { color: var(--faint); }
+  &:focus { outline: none; border-color: var(--acc); box-shadow: inset 0 2px 3px #0b62b31a, 0 0 0 3px color-mix(in oklab, var(--acc) 25%, transparent); }
+}
 
-  .modal-overlay {
-    @apply fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50;
-  }
+@utility select-field {
+  width: 100%;
+  padding: 0.5rem 2rem 0.5rem 0.85rem;
+  background: var(--inset);
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  color: var(--ink);
+  cursor: pointer;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--mute) 50%), linear-gradient(135deg, var(--mute) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 2px 3px #0b62b31a;
+  transition: border-color 120ms, box-shadow 120ms;
+  &:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in oklab, var(--acc) 25%, transparent); }
+}
 
-  .modal-content {
-    @apply bg-dark-800 border border-dark-600 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto;
+@utility table-row {
+  border-bottom: 1px dashed var(--lk-700);
+  transition: background-color 150ms;
+  &:hover { background: color-mix(in oklab, var(--lk-a500) 6%, transparent); }
+}
+
+@utility badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
+
+@utility modal-overlay {
+  @apply fixed inset-0 flex items-center justify-center z-50;
+  background: color-mix(in oklab, #04121f 55%, transparent);
+  animation: fade-in 220ms var(--ease-out-soft) both;
+}
+
+@utility modal-content {
+  background: var(--lk-800);
+  border: 1px solid var(--lk-gloss-edge);
+  border-radius: 16px;
+  box-shadow: var(--lk-ring), 0 24px 60px #04121f66;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: win-open 420ms var(--ease-spring) both;
+}
+
+/* Era um degradê roxo; agora é texto azul da marca, sem degradê. */
+@utility text-gradient {
+  color: var(--lk-title);
+  font-family: var(--font-display);
+}
+
+@utility font-dot {
+  font-family: var(--font-dot);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Visor LCD: Dia menta, Noite fósforo aqua */
+@utility lk-lcd {
+  background-color: var(--lk-lcd);
+  background-image: radial-gradient(#0d2a4512 1px, transparent 1.2px);
+  background-size: 4px 4px;
+  color: var(--lk-lcd-ink);
+  border: 1px solid #6fa3c4;
+  border-radius: 12px;
+  box-shadow: inset 0 2px 4px #0d2a4533;
+  :root.night & {
+    background-image: repeating-linear-gradient(0deg, #00000055 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 40%, #0c3350, #031220 80%);
+    border-color: #2f4a60;
+    box-shadow: inset 0 0 18px #000c;
+    text-shadow: 0 0 6px #7fe3ff66;
   }
 }
 
-@layer utilities {
-  .text-gradient {
-    @apply bg-gradient-to-r from-accent-400 to-purple-400 bg-clip-text text-transparent;
-  }
+/* Ícone de azulejo com brilho (menu) */
+@utility tile-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 6px;
+  color: #fff;
+  background: linear-gradient(180deg, #8ad9ff 0%, #2a9fea 48%, #1683d8 52%, #0f74c8 100%);
+  border: 1px solid #08487f;
+  box-shadow: inset 0 1px 0 #ffffffb0, 0 1px 2px #08487f44;
+  filter: drop-shadow(0 1px 0 #08487f33);
+}
 
-  .achievement-pop {
-    animation: achievement-pop 500ms ease-out;
-  }
+@utility app-bg {
+  background: var(--lk-main-bg);
+}
 
-  .toast-in {
-    animation: toast-in 350ms cubic-bezier(0.16, 1, 0.3, 1);
+@utility achievement-pop {
+  animation: achievement-pop 500ms var(--ease-spring);
+}
+
+@utility toast-in {
+  animation: toast-in 350ms var(--ease-spring);
+}
+
+/* ---------- Movimento (só por ação) ---------- */
+
+/* Trocar de tela é uma ação: as janelas abrem em cascata. */
+@utility page-enter {
+  & .stat-card {
+    animation: win-open 420ms var(--ease-spring) both;
   }
+  & .stat-card:nth-child(2) { animation-delay: 55ms; }
+  & .stat-card:nth-child(3) { animation-delay: 110ms; }
+  & .stat-card:nth-child(4) { animation-delay: 165ms; }
+  & .stat-card:nth-child(n + 5) { animation-delay: 220ms; }
+}
+
+/* Varredura de CRT ao trocar Dia/Noite */
+.theme-scan {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, #7fe3ff22 46%, #ffffffaa 50%, #7fe3ff22 54%, transparent 100%) 0 -100vh / 100% 100vh no-repeat;
+  animation: crt-scan 700ms var(--ease-in-soft) forwards;
+}
+
+@keyframes crt-scan {
+  to { background-position: 0 100vh; }
+}
+
+@keyframes win-open {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes title-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
 }
 
 @keyframes toast-progress {
@@ -103,27 +461,52 @@
 }
 
 @keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes achievement-pop {
-  0% {
-    transform: scale(0.82);
-    filter: brightness(1);
-  }
-  55% {
-    transform: scale(1.08);
-    filter: brightness(1.35);
-  }
-  100% {
-    transform: scale(1);
-    filter: brightness(1);
-  }
+  0% { transform: scale(0.82); filter: brightness(1); }
+  55% { transform: scale(1.08); filter: brightness(1.35); }
+  100% { transform: scale(1); filter: brightness(1); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+  .theme-scan { display: none; }
+}
+
+/* ---------- Tela de abertura ---------- */
+.lk-splash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--lk-main-bg);
+  transition: opacity 480ms var(--ease-out-soft);
+}
+.lk-splash-icon { animation: sp-pop 680ms var(--ease-spring) both; filter: drop-shadow(0 12px 18px #0b62b355); }
+:root.night .lk-splash-icon { filter: drop-shadow(0 0 22px #3aa8ff66); }
+.lk-splash-icon::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 30px;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: linear-gradient(105deg, transparent 35%, #ffffffcc 50%, transparent 65%) -160px 0 / 300% 100% no-repeat;
+  animation: sp-sheen 900ms var(--ease-out-soft) 480ms both;
+}
+.lk-splash-name span { display: inline-block; animation: sp-up 460ms var(--ease-spring) both; }
+.lk-splash-fade { animation: sp-fade 300ms var(--ease-out-soft) 560ms both; }
+.lk-splash.is-leaving::before { opacity: 0; }
+.lk-splash.is-leaving .lk-splash-name,
+.lk-splash.is-leaving .lk-splash-fade { opacity: 0; transition: opacity 180ms; }
+
+@keyframes sp-pop { 0% { transform: scale(.3) rotate(-8deg); opacity: 0; } 40% { opacity: 1; } 100% { transform: none; } }
+@keyframes sp-sheen { 0% { opacity: 1; background-position: -160px 0; } 100% { opacity: 1; background-position: 220px 0; } }
+@keyframes sp-up { 0% { transform: translateY(70%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes sp-fade { from { opacity: 0; transform: translateY(6px); } }

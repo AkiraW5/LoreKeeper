@@ -36,13 +36,13 @@ export default function UpdateToast() {
   return (
     <div className="fixed bottom-5 right-5 z-40 w-80 toast-in">
       <div className="relative overflow-hidden rounded-xl border border-accent-500/30 bg-dark-800/90 backdrop-blur-md shadow-2xl shadow-accent-500/10">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-400/60 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-accent-400/60 to-transparent" />
 
         <div className="flex gap-3 p-4">
-          <div className={`flex-shrink-0 w-9 h-9 rounded-lg flex items-center justify-center ${
+          <div className={`shrink-0 w-9 h-9 rounded-lg flex items-center justify-center ${
             state.status === 'error'
               ? 'bg-red-500/15 text-red-400'
-              : 'bg-gradient-to-br from-accent-500/30 to-purple-500/20 text-accent-300'
+              : 'bg-linear-to-br from-accent-500/30 to-purple-500/20 text-accent-300'
           }`}>
             {state.status === 'error' ? <AlertTriangle size={18} /> : <Sparkles size={18} />}
           </div>
@@ -73,7 +73,7 @@ export default function UpdateToast() {
                 <p className="text-xs text-dark-400 mt-0.5">O app reinicia sozinho ao terminar.</p>
                 <div className="mt-3 h-1.5 rounded-full bg-dark-700 overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-accent-500 to-purple-400 transition-all duration-300"
+                    className="h-full rounded-full bg-linear-to-r from-accent-500 to-purple-400 transition-all duration-300"
                     style={{ width: `${state.percent}%` }}
                   />
                 </div>

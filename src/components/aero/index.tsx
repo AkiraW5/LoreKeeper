@@ -169,37 +169,72 @@ export function Mini({ values, hi }: { values: number[]; hi?: number }) {
   );
 }
 
-/* ---------- Caixa 3D de capa ---------- */
+/* ---------- Caixa 3D de capa (frente, lombada, topo e verso, como um render de box art) ---------- */
 const TAG_COLORS: Record<string, [string, string]> = {
   game: ['#1683d8', '#0b62b3'],
   filme: ['#0d2a45', '#08203a'],
-  série: ['#48c6f0', '#1e95e6'],
-  anime: ['#ffb42e', '#e8901a'],
+  série: ['#1e95e6', '#0b62b3'],
+  anime: ['#ffb42e', '#c76f0a'],
   mangá: ['#0b62b3', '#08487f'],
   livro: ['#5cc4f7', '#1683d8'],
 };
-export function Box3D({ title, cover, tag = 'game', label, sub, onClick, c = 0 }: {
+
+/** Família da plataforma: cor da faixa, cor do estojo e rótulo curto. Só texto, sem logotipos. */
+export interface CaseStyle { band: string; body: string; ink: string; label: string }
+export function platformStyle(platform?: string | null): CaseStyle {
+  const p = (platform || '').toLowerCase();
+  const short = (platform || '').replace(/playstation\s*/i, 'PS').replace(/nintendo\s*/i, '').trim();
+  if (/ps\s*5|playstation\s*5/.test(p)) return { band: '#1f4fd1', body: '#0b1f4d', ink: '#fff', label: 'PS5' };
+  if (/ps\s*4|playstation\s*4/.test(p)) return { band: '#0b3fa8', body: '#0a1a3f', ink: '#fff', label: 'PS4' };
+  if (/ps|playstation|vita|psp/.test(p)) return { band: '#14389a', body: '#0a1736', ink: '#fff', label: short.toUpperCase() || 'PS' };
+  if (/switch/.test(p)) return { band: '#e4141f', body: '#a30d16', ink: '#fff', label: 'SWITCH' };
+  if (/nintendo|wii|3ds|ds\b|gamecube|n64|snes|nes/.test(p)) return { band: '#d8222a', body: '#8f1218', ink: '#fff', label: short.toUpperCase() || 'NINTENDO' };
+  if (/xbox/.test(p)) return { band: '#138a13', body: '#0b4d0b', ink: '#fff', label: short.toUpperCase() || 'XBOX' };
+  if (/pc|steam|windows|epic|gog|linux|mac/.test(p)) return { band: '#1b2838', body: '#0e161f', ink: '#c9e4ff', label: 'PC' };
+  if (/mobile|android|ios/.test(p)) return { band: '#5cc4f7', body: '#1683d8', ink: '#fff', label: 'MOBILE' };
+  return { band: '#1683d8', body: '#0b62b3', ink: '#fff', label: (short || 'GAME').toUpperCase().slice(0, 10) };
+}
+
+/** Cor estável a partir do título, para capas sem imagem. */
+export function hueOf(s: string) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h % 360;
+}
+
+export function Box3D({ title, cover, tag = 'game', platform, label, sub, onClick, c = 0 }: {
   title: string;
   cover?: string | null;
   tag?: string;
+  platform?: string | null;
   label?: React.ReactNode;
   sub?: React.ReactNode;
   onClick?: () => void;
   c?: number;
 }) {
-  const [a, b] = TAG_COLORS[tag.toLowerCase()] ?? TAG_COLORS.game;
-  const face: React.CSSProperties = cover
-    ? { backgroundImage: `url("${cover}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
-    : { background: `linear-gradient(160deg, ${a}, ${b})` };
+  const isGame = tag.toLowerCase() === 'game';
+  const st: CaseStyle = isGame
+    ? platformStyle(platform)
+    : (() => { const [a, b] = TAG_COLORS[tag.toLowerCase()] ?? TAG_COLORS.game; return { band: a, body: b, ink: '#fff', label: tag.toUpperCase() }; })();
+  const h = hueOf(title);
+  const art: React.CSSProperties = cover
+    ? { backgroundImage: `url("${cover}")` }
+    : { background: `radial-gradient(120% 80% at 30% 20%, hsl(${h} 70% 62%), hsl(${(h + 40) % 360} 65% 30%) 70%, hsl(${(h + 60) % 360} 60% 16%))` };
   return (
-    <div className="box" style={{ '--c': c } as CSSVars}>
+    <div className="box gcase" style={{ '--c': c, '--band': st.band, '--body': st.body, '--bink': st.ink } as CSSVars}>
       <button type="button" onClick={onClick} aria-label={title} disabled={!onClick}>
-        <div className="b3d">
-          <div className="f" style={face}>
-            <span className="tag" style={{ background: a, color: '#fff' }}>{tag.toUpperCase()}</span>
-            {!cover && <span className="relative">{title}</span>}
+        <div className="g3">
+          <div className="gf">
+            <div className="gband"><b>{st.label}</b></div>
+            <div className="gart" style={art}>{!cover && <span>{title}</span>}</div>
+            <i className="gwrap" />
           </div>
-          <div className="sp" style={{ background: b }}>{title}</div>
+          <div className="gsp">
+            <b>{st.label}</b>
+            <span>{title}</span>
+          </div>
+          <div className="gtop" />
+          <div className="gback" style={cover ? { backgroundImage: `url("${cover}")` } : undefined} />
         </div>
       </button>
       <div className="flr" />

@@ -6,7 +6,7 @@ import {
 
 type DashboardTab = 'games' | 'media' | 'general';
 
-type ShelfItem = { id: string; title: string; cover_url?: string; tag: string; date: string };
+type ShelfItem = { id: string; title: string; cover_url?: string; tag: string; date: string; platform?: string };
 type ProgressRow = { id: string; title: string; cover_url?: string; tag: string; kind: string; current: number; total: number; unit: string };
 
 interface DashboardStats {
@@ -133,7 +133,7 @@ export default function Dashboard() {
       if (hardest) facts.push(['Mais difícil', hardest.name, String(hardest.difficulty).toUpperCase()]);
       if (last) facts.push(['Último zerado', last.name, ddmm(last.completion_date)]);
 
-      const recentGames: ShelfItem[] = byDate.slice(0, 6).map((g: any) => ({ id: `g-${g.id}`, title: g.name, cover_url: g.cover_url, tag: 'Game', date: g.completion_date }));
+      const recentGames: ShelfItem[] = byDate.slice(0, 6).map((g: any) => ({ id: `g-${g.id}`, title: g.name, cover_url: g.cover_url, tag: 'Game', platform: g.console, date: g.completion_date }));
       const recentMedia: ShelfItem[] = [
         ...movies.filter((m: any) => m.status === 'Concluído').map((m: any) => ({ id: `m-${m.id}`, title: m.title, cover_url: m.cover_url, tag: 'Filme', date: m.watch_date })),
         ...shows.filter((r: any) => r.status === 'Concluído').map((r: any) => ({ id: `s-${r.id}`, title: r.title, cover_url: r.cover_url, tag: 'Série', date: r.end_date })),
@@ -272,7 +272,7 @@ export default function Dashboard() {
           {shelf.length ? (
             <Shelf>
               {shelf.map((it, c) => (
-                <Box3D key={it.id} c={c} title={it.title} cover={it.cover_url} tag={it.tag} label={it.title} sub={ddmm(it.date)} />
+                <Box3D key={it.id} c={c} title={it.title} cover={it.cover_url} tag={it.tag} platform={it.platform} label={it.title} sub={ddmm(it.date)} />
               ))}
             </Shelf>
           ) : (

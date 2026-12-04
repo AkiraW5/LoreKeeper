@@ -234,7 +234,7 @@ export default function GameBacklogPage() {
           {next ? (
             <div className="next">
               <div className="shelf" style={{ gridTemplateColumns: 'minmax(0,150px)', justifyContent: 'center' }}>
-                <Box3D title={next.name} cover={next.cover_url} tag="Game" onClick={() => setDetail(next)} />
+                <Box3D title={next.name} cover={next.cover_url} tag="Game" platform={next.platform} onClick={() => setDetail(next)} />
               </div>
               <h3>{next.name}</h3>
               <p className="note">{next.platform} · {next.genre} · cerca de <span className="dot">{next.expected_hours}</span> h · vontade {desireLabels[next.desire_level]}</p>

@@ -63,6 +63,7 @@ export default function AnimePage() {
   return (
     <Page>
       <MediaShelf
+        display="rental"
         title="Animes"
         tag="Anime"
         doneLabel="concluídos"
@@ -83,6 +84,9 @@ export default function AnimePage() {
           date: item.end_date,
           rating: item.rating ?? null,
           raw: item,
+          sub: item.studio || '',
+          meta: item.type,
+          progress: item.total_episodes ? item.episodes_watched / item.total_episodes : undefined,
           rows: [
           ['Gênero', item.genre],
           ['Tipo', item.type],

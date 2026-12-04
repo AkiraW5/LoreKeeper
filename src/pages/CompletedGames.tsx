@@ -278,7 +278,7 @@ export default function CompletedGamesPage() {
           ) : view === 'boxes' ? (
             <Shelf>
               {sorted.map((item, c) => (
-                <Box3D key={item.id} c={Math.min(c, 12)} title={item.name} cover={item.cover_url} tag="Game" label={item.name} sub={formatDateBR(item.completion_date).slice(0, 5)} onClick={() => setDetail(item)} />
+                <Box3D key={item.id} c={Math.min(c, 12)} title={item.name} cover={item.cover_url} tag="Game" platform={item.console} label={item.name} sub={formatDateBR(item.completion_date).slice(0, 5)} onClick={() => setDetail(item)} />
               ))}
             </Shelf>
           ) : (

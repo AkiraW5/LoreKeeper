@@ -64,6 +64,7 @@ export default function MangaPage() {
   return (
     <Page>
       <MediaShelf
+        display="books"
         title="Mangás"
         tag="Mangá"
         doneLabel="concluídos"
@@ -84,6 +85,10 @@ export default function MangaPage() {
           date: item.end_date,
           rating: item.rating ?? null,
           raw: item,
+          sub: item.author || '',
+          meta: item.total_volumes ? `vol. ${item.volumes_read}/${item.total_volumes}` : item.type,
+          size: 180,
+          progress: item.total_chapters ? item.chapters_read / item.total_chapters : undefined,
           rows: [
           ['Tipo', item.type],
           ['Gênero', item.genre],

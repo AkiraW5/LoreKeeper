@@ -60,6 +60,7 @@ export default function TvShowsPage() {
   return (
     <Page>
       <MediaShelf
+        display="rental"
         title="Séries"
         tag="Série"
         doneLabel="concluídas"
@@ -80,6 +81,9 @@ export default function TvShowsPage() {
           date: item.end_date,
           rating: item.rating ?? null,
           raw: item,
+          sub: item.platform || '',
+          meta: item.total_seasons ? `${item.total_seasons} temp.` : '',
+          progress: item.total_episodes ? item.episodes_watched / item.total_episodes : undefined,
           rows: [
           ['Gênero', item.genre],
           ['Temporadas', <span className="dot">{item.seasons_watched}/{item.total_seasons}</span>],

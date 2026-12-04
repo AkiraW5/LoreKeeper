@@ -89,6 +89,7 @@ export default function MoviesPage() {
   return (
     <Page>
       <MediaShelf
+        display="rental"
         title="Filmes"
         tag="Filme"
         doneLabel="assistidos"
@@ -109,6 +110,9 @@ export default function MoviesPage() {
           date: item.watch_date,
           rating: item.rating ?? null,
           raw: item,
+          year: item.year,
+          sub: [item.year || '', item.director].filter(Boolean).join(' · '),
+          meta: item.duration_min ? `${item.duration_min} min` : '',
           rows: [
           ['Gênero', item.genre],
           ['Ano', item.year ? <span className="dot">{item.year}</span> : ''],

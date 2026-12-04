@@ -61,9 +61,96 @@ html.night .hm-1{background:#7fe3ff33}html.night .hm-2{background:#7fe3ff66}html
 .dlg .ct .xbtn{margin-left:auto;align-self:center;margin-bottom:6px;margin-right:2px}
 .dlg .ct .dot+.xbtn{margin-left:8px}
 .dlg-body label{color:var(--mute)}
-.icon-btn{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;color:var(--mute)}
+.icon-btn{all:unset;cursor:var(--cur-p);width:26px;height:26px;display:grid;place-items:center;border-radius:8px;color:var(--mute)}
 .icon-btn:hover{background:var(--inset);color:var(--ink)}
 .icon-btn:focus-visible{outline:2px solid var(--sun)}
 .dt .pace{display:block;font-size:12px;margin-top:6px}
 .warn{color:#e8901a;font-weight:600}
 html.night .warn{color:#ffc24a}
+
+/* Cursor de clique: mãozinha glossy da marca (a seta com ponto era sutil demais). */
+:root{--cur-p:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2232%22%20height=%2232%22%20viewBox=%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23e6f8ff%22/%3E%3Cstop%20offset=%22.55%22%20stop-color=%22%237fd6ff%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%232a9fea%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20stroke=%22%2308487f%22%20stroke-width=%223.2%22%20stroke-linejoin=%22round%22%20fill=%22%2308487f%22%3E%3Crect%20x=%229.5%22%20y=%222%22%20width=%226%22%20height=%2217%22%20rx=%223%22/%3E%3Crect%20x=%2215%22%20y=%2210%22%20width=%225.2%22%20height=%2210%22%20rx=%222.6%22/%3E%3Crect%20x=%2219.6%22%20y=%2211.5%22%20width=%225.2%22%20height=%229%22%20rx=%222.6%22/%3E%3Crect%20x=%2224.2%22%20y=%2213.5%22%20width=%224.6%22%20height=%228%22%20rx=%222.3%22/%3E%3Cpath%20d=%22M9.5%2015.5%206%2013.2c-1.6-1-3.6.6-2.6%202.4l4.4%207.6C9.5%2026.6%2012.4%2029%2016.4%2029h4.4c4.4%200%208-3%208-7.6v-1.8H9.5z%22/%3E%3C/g%3E%3Cg%20fill=%22url%28%23g%29%22%3E%3Crect%20x=%229.5%22%20y=%222%22%20width=%226%22%20height=%2217%22%20rx=%223%22/%3E%3Crect%20x=%2215%22%20y=%2210%22%20width=%225.2%22%20height=%2210%22%20rx=%222.6%22/%3E%3Crect%20x=%2219.6%22%20y=%2211.5%22%20width=%225.2%22%20height=%229%22%20rx=%222.6%22/%3E%3Crect%20x=%2224.2%22%20y=%2213.5%22%20width=%224.6%22%20height=%228%22%20rx=%222.3%22/%3E%3Cpath%20d=%22M9.5%2015.5%206%2013.2c-1.6-1-3.6.6-2.6%202.4l4.4%207.6C9.5%2026.6%2012.4%2029%2016.4%2029h4.4c4.4%200%208-3%208-7.6v-1.8H9.5z%22/%3E%3C/g%3E%3Cg%20fill=%22none%22%20stroke=%22%2308487f%22%20stroke-opacity=%22.55%22%20stroke-width=%221%22%20stroke-linecap=%22round%22%3E%3Cpath%20d=%22M15.2%2013v5.5M20%2014v5M24.4%2015.5v4.5%22/%3E%3C/g%3E%3Cpath%20d=%22M11.4%204.5v7%22%20stroke=%22%23fff%22%20stroke-width=%221.4%22%20stroke-linecap=%22round%22%20opacity=%22.9%22/%3E%3C/svg%3E") 12 2,pointer}
+select,input[type=checkbox],input[type=radio],input[type=range],input[type=color],input[type=file],[role=switch],[role=radio],[role=button],tr[tabindex],[data-click]{cursor:var(--cur-p)!important}
+
+/* ---------- Caixa de jogo 3D (frente com faixa da plataforma, lombada, topo e verso) ---------- */
+.gcase{perspective:900px;--d:18px}
+.gcase .g3{position:relative;width:100%;aspect-ratio:5/7;transform-style:preserve-3d;transform:rotateX(-5deg) rotateY(32deg);transition:transform 600ms var(--e-spring,cubic-bezier(.34,1.56,.64,1))}
+.gcase button:hover .g3,.gcase button:focus-visible .g3{transform:translateY(-6px) rotateX(-3deg) rotateY(12deg)}
+.gcase button:active .g3{transform:translateY(-2px) rotateX(-3deg) rotateY(6deg) scale(.98)}
+.gcase .gf,.gcase .gback{position:absolute;inset:0;border-radius:2px 5px 5px 2px;overflow:hidden;backface-visibility:hidden}
+.gcase .gf{transform:translateZ(calc(var(--d)/2));background:var(--body);display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px #00000055}
+.gcase .gband{flex:none;height:11%;min-height:15px;background:var(--band);display:flex;align-items:center;padding:0 8px;box-shadow:inset 0 1px 0 #ffffff55,inset 0 -1px 0 #00000040}
+.gcase .gband b{font:900 9.5px/1 "M PLUS Rounded 1c",sans-serif;letter-spacing:.1em;color:var(--bink)}
+.gcase .gart{flex:1;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:9px 8px;font:800 13px/1.15 "M PLUS Rounded 1c",sans-serif;color:#fff;text-shadow:0 1px 3px #000a;text-align:left}
+.gcase .gwrap{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,#ffffff4d 0%,#ffffff14 20%,transparent 36%,transparent 74%,#ffffff26 88%,transparent 100%);box-shadow:inset 0 0 0 2px #ffffff22,inset 3px 0 0 #00000030}
+.gcase .gsp{position:absolute;top:0;bottom:0;left:0;width:var(--d);transform-origin:left center;transform:translateZ(calc(var(--d)/-2)) rotateY(-90deg);background:linear-gradient(90deg,#00000045,transparent 35%,transparent 70%,#ffffff26),var(--body);display:flex;flex-direction:column;align-items:center;overflow:hidden;backface-visibility:hidden}
+.gcase .gsp b{flex:none;width:100%;height:11%;min-height:15px;background:var(--band);display:grid;place-items:center;font:900 6.5px/1 "M PLUS Rounded 1c",sans-serif;color:var(--bink);writing-mode:vertical-rl;letter-spacing:.06em;overflow:hidden}
+.gcase .gsp span{writing-mode:vertical-rl;font:800 9px/var(--d) "M PLUS Rounded 1c",sans-serif;color:#ffffffe6;padding:7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:86%}
+.gcase .gtop{position:absolute;left:0;right:0;top:0;height:var(--d);transform-origin:top center;transform:translateZ(calc(var(--d)/-2)) rotateX(90deg);background:linear-gradient(var(--band),var(--body));filter:brightness(1.25)}
+.gcase .gback{transform:rotateY(180deg) translateZ(calc(var(--d)/2));background:var(--body) center/cover;filter:brightness(.4)}
+.gcase .flr{margin-top:10px}
+@media(prefers-reduced-motion:reduce){.gcase .g3{transition:none}}
+
+/* ---------- Estante de biblioteca ---------- */
+.bookcase{--row:222px;display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-start;gap:0 3px;padding:6px 14px 0;border-radius:10px;
+  background:
+    repeating-linear-gradient(180deg,transparent 0 calc(var(--row) - 16px),#ffffff calc(var(--row) - 16px),#d7ebf8 calc(var(--row) - 13px),#9fc9e8 calc(var(--row) - 3px),#6fa6d0 calc(var(--row) - 1px),transparent calc(var(--row) - 1px) var(--row)),
+    linear-gradient(180deg,#eaf5fd,#d6eaf8);
+  box-shadow:inset 0 0 0 1px var(--line2),inset 0 8px 18px #0b62b31f}
+html.night .bookcase{background:
+    repeating-linear-gradient(180deg,transparent 0 calc(var(--row) - 16px),#5cc4f7 calc(var(--row) - 16px),#1e5f96 calc(var(--row) - 14px),#123c63 calc(var(--row) - 3px),#0a2440 calc(var(--row) - 1px),transparent calc(var(--row) - 1px) var(--row)),
+    linear-gradient(180deg,#071322,#0b1b2e);box-shadow:inset 0 0 0 1px var(--line2),inset 0 10px 24px #000a}
+.bookcase .slot{height:var(--row);display:flex;align-items:flex-end;padding-bottom:16px}
+.spine{all:unset;box-sizing:border-box;position:relative;width:var(--w);height:var(--h);border-radius:3px 3px 1px 1px;display:flex;flex-direction:column;align-items:center;overflow:visible;
+  background:linear-gradient(90deg,#00000055 0%,#ffffff2e 18%,#ffffff10 34%,transparent 60%,#00000040 100%),var(--cloth);
+  box-shadow:inset 0 0 0 1px #00000040,1px 0 0 #00000030;color:#fff;transform-origin:bottom center;transition:transform 420ms var(--e-spring,cubic-bezier(.34,1.56,.64,1));cursor:var(--cur-p)}
+.spine.has-cov{background:linear-gradient(90deg,#00000066 0%,#ffffff26 18%,#ffffff08 34%,transparent 60%,#00000055 100%),linear-gradient(#0000002e,#0000002e),var(--cov) 40% 60%/auto 340% no-repeat,var(--cloth)}
+.spine.light{color:#2a2418}
+.spine:hover,.spine:focus-visible{transform:translateY(-10px)}
+.spine:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.spine .band{display:block;flex:none;width:100%;height:3px;margin:9px 0 0;background:linear-gradient(90deg,#b9893e,#ffe2a1 45%,#c99a4c);opacity:.85}
+.spine .band.b{margin:auto 0 12px}
+.spine .st{writing-mode:vertical-rl;font:800 11px/1 "M PLUS Rounded 1c",sans-serif;padding:8px 0 4px;max-height:calc(100% - 64px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 1px #0008}
+.spine.light .st{text-shadow:none}
+.spine .sa{writing-mode:vertical-rl;font:500 9px/1 Hind,sans-serif;opacity:.8;max-height:56px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:auto}
+.spine .sa + .band.b{margin-top:6px}
+.spine .sv{font:900 10px/1 Doto,monospace;margin-top:auto;padding:3px 0;background:#ffffffd9;color:#0d2a45;width:100%;text-align:center}
+.spine .sv + .band.b{margin-top:5px}
+.spine .sp-pg{position:absolute;left:1px;bottom:0;width:3px;background:linear-gradient(#ffd36b,#ff8a1e);border-radius:2px;box-shadow:0 0 4px #ff8a1e99}
+.spine .ribbon{position:absolute;bottom:-15px;right:26%;width:7px;height:24px;background:linear-gradient(#ffb15c,#e8701a);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);z-index:1;filter:drop-shadow(0 1px 1px #0006)}
+.spine.planned{filter:saturate(.55) brightness(1.08);opacity:.8}
+.spine.dropped{transform:rotate(-5deg);opacity:.65}
+.spine.dropped:hover,.spine.dropped:focus-visible{transform:rotate(-5deg) translateY(-10px)}
+.bookcase.manga .spine{border-radius:2px}
+@media(prefers-reduced-motion:reduce){.spine{transition:none}}
+
+/* ---------- Locadora: estojos com etiqueta, em fileiras ---------- */
+.rrows{display:flex;flex-direction:column;gap:18px}
+.rrow header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.rrow h3{margin:0;font:800 16px "M PLUS Rounded 1c",sans-serif;color:var(--deep)}
+.rrow .rnav{margin-left:auto;display:flex;gap:6px}
+.rtrack{display:grid;grid-auto-flow:column;grid-auto-columns:132px;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 10px;scrollbar-width:thin}
+.rtrack>.rent{scroll-snap-align:start}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:20px 16px;padding-top:6px}
+.rent button{all:unset;display:block;width:100%;cursor:var(--cur-p);border-radius:10px}
+.rent button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.rcase{position:relative;aspect-ratio:2/3;border-radius:9px;padding:5px 5px 5px 9px;
+  background:linear-gradient(90deg,#0b62b3 0 5px,#5cc4f7 5px 6px,transparent 6px),linear-gradient(160deg,#d8f0ff,#8fcaf0 55%,#5aa8e0);
+  box-shadow:inset 0 1px 0 #ffffffcc,inset 0 0 0 1px #0b62b366,0 4px 10px #0b62b333;transition:transform 420ms var(--e-spring,cubic-bezier(.34,1.56,.64,1))}
+html.night .rcase{background:linear-gradient(90deg,#0b2a4a 0 5px,#5cc4f7 5px 6px,transparent 6px),linear-gradient(160deg,#1b4a76,#0f2c4c 55%,#0a1d33);box-shadow:inset 0 1px 0 #ffffff33,inset 0 0 0 1px #5cc4f755,0 4px 14px #000a}
+.rent button:hover .rcase,.rent button:focus-visible .rcase{transform:translateY(-6px)}
+.rart{width:100%;height:100%;border-radius:4px;background-size:cover;background-position:center;display:flex;align-items:flex-start;padding:10px 8px;box-sizing:border-box;font:800 13px/1.15 "M PLUS Rounded 1c",sans-serif;color:#fff;text-shadow:0 1px 3px #000a;box-shadow:inset 0 0 0 1px #0005}
+.rgloss{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,#ffffff70 0%,#ffffff1c 18%,transparent 34%,transparent 76%,#ffffff22 90%,transparent)}
+.rbar{position:absolute;left:13px;right:9px;bottom:13px;display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:3px;background:#fffef6;box-shadow:0 1px 2px #0005}
+.rbar .bc{flex:none;width:26px;height:12px;background:repeating-linear-gradient(90deg,#0d2a45 0 1px,transparent 1px 2px,#0d2a45 2px 4px,transparent 4px 5px,#0d2a45 5px 6px,transparent 6px 8px)}
+.rbar b{font:900 9px/1 Doto,monospace;color:#0d2a45;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rstk{position:absolute;right:-6px;top:14px;transform:rotate(8deg);min-width:34px;padding:4px 7px 5px;border-radius:6px;text-align:center;font:900 15px/1 Doto,monospace;color:#5a2a00;
+  background:radial-gradient(circle at 30% 25%,#fff3c4,#ffd36b 40%,#ff9e3d);box-shadow:0 2px 4px #0006,inset 0 1px 0 #fff9}
+.rstk small{display:block;font:800 7.5px/1 "M PLUS Rounded 1c",sans-serif;letter-spacing:.08em;margin-bottom:2px;text-transform:uppercase}
+.rstk.new{font:900 10px/1 "M PLUS Rounded 1c",sans-serif;letter-spacing:.08em;padding:6px 8px}
+.rpg{position:absolute;left:9px;right:5px;bottom:5px;z-index:1;height:5px;background:#0009;border-radius:0 0 4px 4px;overflow:hidden}
+.rpg i{display:block;height:100%;background:linear-gradient(90deg,#48c6f0,#7fe3ff);box-shadow:0 0 6px #7fe3ff}
+.rlbl{margin-top:8px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.rlbl b{font:800 13px/1.2 "M PLUS Rounded 1c",sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rlbl span{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){.rcase{transition:none}}

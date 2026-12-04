@@ -62,6 +62,7 @@ export default function BooksPage() {
   return (
     <Page>
       <MediaShelf
+        display="books"
         title="Livros"
         tag="Livro"
         doneLabel="lidos"
@@ -82,6 +83,10 @@ export default function BooksPage() {
           date: item.end_date,
           rating: item.rating ?? null,
           raw: item,
+          sub: item.author || '',
+          meta: item.type,
+          size: item.total_pages || 0,
+          progress: item.total_pages ? item.pages_read / item.total_pages : undefined,
           rows: [
           ['Tipo', item.type],
           ['Gênero', item.genre],

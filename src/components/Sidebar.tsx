@@ -1,23 +1,6 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AppMark from './AppMark';
-import {
-  LayoutDashboard,
-  Activity,
-  BarChart3,
-  Radar,
-  Gamepad2,
-  ListTodo,
-  Layers,
-  Target,
-  Trophy,
-  Flag,
-  Film,
-  Tv,
-  Play,
-  BookOpen,
-  Library,
-  Settings,
-} from 'lucide-react';
+import { TileIcon } from './aero/Sprite';
 import { version } from '../../package.json';
 import { MediaSection } from '../types';
 
@@ -29,102 +12,103 @@ interface SidebarProps {
 interface NavItem {
   id: MediaSection;
   label: string;
-  icon: React.ReactNode;
+  icon: string;
   group: string;
+  count?: string;
 }
 
 const navItems: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={15} strokeWidth={2.4} />, group: 'Geral' },
-  { id: 'in-progress', label: 'Em Andamento', icon: <Activity size={15} strokeWidth={2.4} />, group: 'Geral' },
-  { id: 'statistics', label: 'Estatísticas', icon: <BarChart3 size={15} strokeWidth={2.4} />, group: 'Geral' },
-  { id: 'radar', label: 'Radar de Hábitos', icon: <Radar size={15} strokeWidth={2.4} />, group: 'Geral' },
-  { id: 'games-completed', label: 'Jogos Zerados', icon: <Gamepad2 size={15} strokeWidth={2.4} />, group: 'Jogos' },
-  { id: 'games-backlog', label: 'Backlog', icon: <ListTodo size={15} strokeWidth={2.4} />, group: 'Jogos' },
-  { id: 'games-series', label: 'Séries de Jogos', icon: <Layers size={15} strokeWidth={2.4} />, group: 'Jogos' },
-  { id: 'missions', label: 'Missões', icon: <Target size={15} strokeWidth={2.4} />, group: 'Jogos' },
-  { id: 'movies', label: 'Filmes', icon: <Film size={15} strokeWidth={2.4} />, group: 'Mídia' },
-  { id: 'tv-shows', label: 'Séries', icon: <Tv size={15} strokeWidth={2.4} />, group: 'Mídia' },
-  { id: 'anime', label: 'Animes', icon: <Play size={15} strokeWidth={2.4} />, group: 'Mídia' },
-  { id: 'manga', label: 'Mangás', icon: <BookOpen size={15} strokeWidth={2.4} />, group: 'Mídia' },
-  { id: 'books', label: 'Livros', icon: <Library size={15} strokeWidth={2.4} />, group: 'Mídia' },
-  { id: 'challenge', label: 'Desafio Anual', icon: <Flag size={15} strokeWidth={2.4} />, group: 'Sistema' },
-  { id: 'achievements', label: 'Conquistas', icon: <Trophy size={15} strokeWidth={2.4} />, group: 'Sistema' },
-  { id: 'settings', label: 'Configurações', icon: <Settings size={15} strokeWidth={2.4} />, group: 'Sistema' },
+  { id: 'dashboard', label: 'Painel', icon: 'i-panel', group: 'Geral' },
+  { id: 'in-progress', label: 'Em andamento', icon: 'i-prog', group: 'Geral', count: 'progress' },
+  { id: 'statistics', label: 'Estatísticas', icon: 'i-stats', group: 'Geral' },
+  { id: 'radar', label: 'Radar de hábitos', icon: 'i-radar', group: 'Geral' },
+  { id: 'games-completed', label: 'Zerados', icon: 'i-game', group: 'Jogos', count: 'completed_games' },
+  { id: 'games-backlog', label: 'Backlog', icon: 'i-backlog', group: 'Jogos', count: 'game_backlog' },
+  { id: 'games-series', label: 'Séries de jogos', icon: 'i-saga', group: 'Jogos', count: 'game_series' },
+  { id: 'missions', label: 'Missões', icon: 'i-mission', group: 'Jogos', count: 'main_missions' },
+  { id: 'movies', label: 'Filmes', icon: 'i-film', group: 'Mídia', count: 'movies' },
+  { id: 'tv-shows', label: 'Séries', icon: 'i-tv', group: 'Mídia', count: 'tv_shows' },
+  { id: 'anime', label: 'Animes', icon: 'i-play', group: 'Mídia', count: 'animes' },
+  { id: 'manga', label: 'Mangás', icon: 'i-manga', group: 'Mídia', count: 'manga' },
+  { id: 'books', label: 'Livros', icon: 'i-book', group: 'Mídia', count: 'books' },
+  { id: 'challenge', label: 'Desafio anual', icon: 'i-challenge', group: 'Sistema' },
+  { id: 'achievements', label: 'Conquistas', icon: 'i-trophy', group: 'Sistema', count: 'achievements' },
+  { id: 'settings', label: 'Configurações', icon: 'i-gear', group: 'Sistema' },
 ];
+
+const COUNT_SQL = `SELECT
+  (SELECT COUNT(*) FROM completed_games) AS completed_games,
+  (SELECT COUNT(*) FROM game_backlog) AS game_backlog,
+  (SELECT COUNT(*) FROM game_series) AS game_series,
+  (SELECT COUNT(*) FROM main_missions) AS main_missions,
+  (SELECT COUNT(*) FROM movies) AS movies,
+  (SELECT COUNT(*) FROM tv_shows) AS tv_shows,
+  (SELECT COUNT(*) FROM animes) AS animes,
+  (SELECT COUNT(*) FROM manga) AS manga,
+  (SELECT COUNT(*) FROM books) AS books,
+  (SELECT COUNT(*) FROM achievements WHERE unlocked_at IS NOT NULL) AS achievements,
+  (SELECT COUNT(*) FROM game_backlog WHERE currently_playing = 1)
+   + (SELECT COUNT(*) FROM tv_shows WHERE status = 'Assistindo')
+   + (SELECT COUNT(*) FROM animes WHERE status = 'Assistindo')
+   + (SELECT COUNT(*) FROM manga WHERE status = 'Lendo')
+   + (SELECT COUNT(*) FROM books WHERE status = 'Lendo') AS progress`;
 
 export default function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
   const groups = [...new Set(navItems.map(i => i.group))];
-  const navRef = useRef<HTMLElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
   const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
+  const [counts, setCounts] = useState<Record<string, number>>({});
 
-  // Pílula azul que desliza até o item escolhido (só se move quando a pessoa navega)
+  const loadCounts = useCallback(() => {
+    window.api.db.queryOne(COUNT_SQL).then((r: Record<string, number> | null) => r && setCounts(r)).catch(() => {});
+  }, []);
+  useEffect(() => {
+    loadCounts();
+    return window.api.db.onChange(loadCounts);
+  }, [loadCounts]);
+
+  // Uma pílula azul que desliza até o item escolhido (só se move quando a pessoa navega)
   useLayoutEffect(() => {
-    const nav = navRef.current;
-    const el = nav?.querySelector<HTMLElement>(`[data-section="${activeSection}"]`);
-    if (!nav || !el) return;
-    setPill({ top: el.offsetTop, height: el.offsetHeight });
+    const aside = asideRef.current;
+    const el = aside?.querySelector<HTMLElement>(`[data-section="${activeSection}"]`);
+    if (!aside || !el) return;
+    const a = aside.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    setPill({ top: r.top - a.top + aside.scrollTop, height: r.height });
   }, [activeSection]);
 
   return (
-    <aside className="w-60 bg-dark-900 border-r border-dark-600 flex flex-col shrink-0 day:bg-linear-to-b day:from-white day:to-[#eaf6ff]">
-      {/* Marca */}
-      <div className="px-4 pt-4 pb-3 mx-3 flex items-center gap-2.5 border-b border-dark-700">
-        <span id="lk-mark" className="drop-shadow-[0_2px_3px_#0b62b355]"><AppMark size={36} /></span>
-        <div>
-          <h1 className="text-lg font-extrabold leading-none text-[var(--lk-title)]">LoreKeeper</h1>
-          <p className="text-xs text-dark-400 mt-1">Seu arquivo de mídias</p>
-        </div>
+    <aside ref={asideRef} className="aero-side w-[236px] shrink-0 overflow-y-auto">
+      <div className={`pill ${pill ? 'ready' : ''}`} aria-hidden="true" style={pill ? { top: pill.top, height: pill.height } : undefined} />
+      <div className="aero-brand">
+        <span id="lk-mark"><AppMark size={38} /></span>
+        <b>LoreKeeper</b>
       </div>
-
-      {/* Navegação */}
-      <nav ref={navRef} className="relative flex-1 px-3 py-3 space-y-4 overflow-y-auto">
-        {pill && (
-          <div
-            aria-hidden="true"
-            className="absolute left-3 right-3 rounded-[10px] border transition-[top,height] duration-[420ms] ease-[var(--ease-spring)] motion-reduce:transition-none"
-            style={{
-              top: pill.top,
-              height: pill.height,
-              background: 'var(--lk-gloss)',
-              borderColor: 'var(--lk-gloss-edge)',
-              boxShadow: 'inset 0 1px 0 #ffffffaa, 0 2px 6px #1683d855',
-            }}
-          />
-        )}
+      <nav className="flex flex-col gap-4" aria-label="Seções">
         {groups.map(group => (
-          <div key={group}>
-            <p className="text-xs font-semibold text-dark-400 px-2 mb-1">{group}</p>
-            <div className="space-y-0.5">
-              {navItems
-                .filter(i => i.group === group)
-                .map(item => {
-                  const active = activeSection === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      data-section={item.id}
-                      onClick={() => onSectionChange(item.id)}
-                      aria-current={active ? 'page' : undefined}
-                      className={`relative w-full flex items-center gap-2.5 px-2 py-[5px] rounded-[10px] text-[15px] border border-transparent transition-colors duration-150
-                        ${active
-                          ? 'text-white [text-shadow:0_1px_0_#0b62b3]'
-                          : 'text-dark-300 hover:text-dark-100 hover:bg-dark-800 hover:border-dark-700'}`}
-                    >
-                      <span className="tile-icon">{item.icon}</span>
-                      {item.label}
-                    </button>
-                  );
-                })}
-            </div>
+          <div className="grp" key={group}>
+            <p>{group}</p>
+            {navItems.filter(i => i.group === group).map(item => {
+              const active = activeSection === item.id;
+              const n = item.count ? counts[item.count] : undefined;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-section={item.id}
+                  onClick={() => onSectionChange(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`ni ${active ? 'on' : ''}`}
+                >
+                  <span className="l"><TileIcon id={item.icon} />{item.label}</span>
+                  {n !== undefined && n > 0 && <em>{String(n).padStart(2, '0')}</em>}
+                </button>
+              );
+            })}
           </div>
         ))}
       </nav>
-
-      {/* Rodapé */}
-      <div className="px-4 py-3 mx-3 border-t border-dark-700 flex justify-between text-xs text-dark-400">
-        <span>LoreKeeper</span>
-        <span className="font-dot">v{version}</span>
-      </div>
+      <div className="ver" style={{ marginTop: 'auto' }}><span>LoreKeeper</span><span className="dot">v{version}</span></div>
     </aside>
   );
 }

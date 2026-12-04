@@ -9,6 +9,8 @@ import '@fontsource/doto/latin-900.css';
 import App from './App';
 import { applyTheme, getTheme } from './lib/theme';
 import './index.css';
+import './aero.css';
+import './aero-app.css';
 
 // Aplica o modo antes do primeiro desenho para não piscar
 applyTheme(getTheme());

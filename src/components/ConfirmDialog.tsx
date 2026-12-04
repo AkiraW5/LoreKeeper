@@ -12,18 +12,17 @@ export default function ConfirmDialog({ isOpen, onClose, onConfirm, title, messa
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content max-w-sm w-full mx-4" onClick={e => e.stopPropagation()}>
-        <div className="p-6">
-          <h3 className="text-lg font-semibold text-dark-100 mb-2">{title}</h3>
-          <p className="text-sm text-dark-300 mb-6">{message}</p>
-          <div className="flex gap-3 justify-end">
-            <button onClick={onClose} className="btn-secondary text-sm">
-              Cancelar
-            </button>
-            <button onClick={onConfirm} className="btn-danger text-sm">
-              Confirmar
-            </button>
+    <div className="dlg open" role="alertdialog" aria-modal="true" aria-label={title} onClick={onClose}>
+      <div className="card hot" style={{ width: 'min(400px,100%)' }} onClick={e => e.stopPropagation()}>
+        <div className="ct">
+          <h2>{title}</h2>
+          <button type="button" className="xbtn" onClick={onClose} aria-label="Fechar">×</button>
+        </div>
+        <div className="pad">
+          <p style={{ margin: '0 0 16px', color: 'var(--mute)' }}>{message}</p>
+          <div className="acts">
+            <button onClick={onClose} className="btn ghost">Cancelar</button>
+            <button onClick={onConfirm} className="btn-danger">Confirmar</button>
           </div>
         </div>
       </div>

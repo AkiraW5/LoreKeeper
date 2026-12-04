@@ -277,48 +277,7 @@
   border-bottom: 3px solid var(--lk-600);
 }
 
-@utility btn-primary {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.55rem 1.25rem;
-  border-radius: 999px;
-  border: 1px solid var(--lk-gloss-edge);
-  background: var(--lk-gloss);
-  color: #fff;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.875rem;
-  text-shadow: 0 1px 0 #0b62b3;
-  box-shadow: inset 0 1px 0 #ffffffcc, inset 0 -3px 6px #0b62b355, 0 3px 6px #0b62b333;
-  transition: transform 380ms var(--ease-spring), filter 120ms;
-  &:hover { filter: brightness(1.07); }
-  &:active { transform: translateY(1px) scale(0.97); transition-duration: 120ms; }
-  &:disabled { filter: saturate(0.5); opacity: 0.6; cursor: default; }
-}
 
-@utility btn-secondary {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.55rem 1.25rem;
-  border-radius: 999px;
-  border: 1px solid var(--lk-600);
-  background: linear-gradient(180deg, var(--lk-800), var(--lk-900));
-  color: var(--lk-title);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.875rem;
-  box-shadow: inset 0 1px 0 #ffffff22, 0 2px 4px #0b62b31f;
-  transition: transform 380ms var(--ease-spring), filter 120ms;
-  &:hover { filter: brightness(1.04); }
-  &:active { transform: translateY(1px) scale(0.97); transition-duration: 120ms; }
-  &:disabled { opacity: 0.6; cursor: default; }
-}
 
 @utility btn-danger {
   position: relative;
@@ -344,28 +303,32 @@
 @utility input-field {
   width: 100%;
   padding: 0.5rem 0.85rem;
-  background: var(--lk-900);
-  border: 1px solid var(--lk-600);
+  background: var(--inset);
+  border: 1px solid var(--line2);
   border-radius: 10px;
-  color: var(--lk-100);
+  color: var(--ink);
   box-shadow: inset 0 2px 3px #0b62b31a;
   transition: border-color 120ms, box-shadow 120ms;
-  &::placeholder { color: var(--lk-400); }
-  &:focus { outline: none; border-color: var(--lk-a500); box-shadow: inset 0 2px 3px #0b62b31a, 0 0 0 3px color-mix(in oklab, var(--lk-a500) 25%, transparent); }
+  &::placeholder { color: var(--faint); }
+  &:focus { outline: none; border-color: var(--acc); box-shadow: inset 0 2px 3px #0b62b31a, 0 0 0 3px color-mix(in oklab, var(--acc) 25%, transparent); }
 }
 
 @utility select-field {
   width: 100%;
   padding: 0.5rem 2rem 0.5rem 0.85rem;
-  background: var(--lk-900);
-  border: 1px solid var(--lk-600);
+  background: var(--inset);
+  border: 1px solid var(--line2);
   border-radius: 10px;
-  color: var(--lk-100);
+  color: var(--ink);
   cursor: pointer;
   appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--mute) 50%), linear-gradient(135deg, var(--mute) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
   box-shadow: inset 0 2px 3px #0b62b31a;
   transition: border-color 120ms, box-shadow 120ms;
-  &:focus { outline: none; border-color: var(--lk-a500); box-shadow: 0 0 0 3px color-mix(in oklab, var(--lk-a500) 25%, transparent); }
+  &:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in oklab, var(--acc) 25%, transparent); }
 }
 
 @utility table-row {
@@ -408,7 +371,7 @@
 }
 
 /* Visor LCD: Dia menta, Noite fósforo aqua */
-@utility lcd {
+@utility lk-lcd {
   background-color: var(--lk-lcd);
   background-image: radial-gradient(#0d2a4512 1px, transparent 1.2px);
   background-size: 4px 4px;
@@ -462,9 +425,6 @@
   & .stat-card:nth-child(3) { animation-delay: 110ms; }
   & .stat-card:nth-child(4) { animation-delay: 165ms; }
   & .stat-card:nth-child(n + 5) { animation-delay: 220ms; }
-  & h1 {
-    animation: title-in 420ms var(--ease-out-soft) both;
-  }
 }
 
 /* Varredura de CRT ao trocar Dia/Noite */

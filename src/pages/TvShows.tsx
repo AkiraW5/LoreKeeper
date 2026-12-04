@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Edit3, Tv } from 'lucide-react';
+import { Page } from '../components/aero';
+import MediaShelf from '../components/aero/MediaShelf';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
-import SearchBar from '../components/SearchBar';
 import ApiSearchBox from '../components/ApiSearchBox';
 import { TvShow, MEDIA_GENRES, ratingLabel } from '../types';
-import { generateId, formatDateBR, getRatingColor, getStatusColor } from '../lib/utils';
+import { generateId, formatDateBR } from '../lib/utils';
 
 const defaultItem: Omit<TvShow, 'id' | 'created_at' | 'updated_at'> = {
   title: '', genre: 'Drama', seasons_watched: 0, total_seasons: 1,
@@ -56,78 +56,40 @@ export default function TvShowsPage() {
     setDeleteTarget(null); loadItems();
   }
 
-  const filtered = items.filter(i => {
-    const matchSearch = i.title.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = !filterStatus || i.status === filterStatus;
-    return matchSearch && matchStatus;
-  });
 
   return (
-    <div className="p-6 flex flex-col h-full">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-dark-100 flex items-center gap-2">
-            <Tv size={24} className="text-pink-400" /> Séries de TV
-          </h1>
-          <p className="text-sm text-dark-400 mt-1">{items.length} séries rastreadas</p>
-        </div>
-        <button onClick={openAdd} className="btn-primary flex items-center gap-2"><Plus size={16} /> Adicionar Série</button>
-      </div>
-
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-64"><SearchBar value={search} onChange={setSearch} placeholder="Buscar série..." /></div>
-        <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="select-field w-36 text-sm py-2">
-          <option value="">Status</option>
-          {STATUS_LIST.map(s => <option key={s} value={s}>{s}</option>)}
-        </select>
-      </div>
-
-      <div className="flex-1 overflow-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {filtered.map(item => (
-            <div key={item.id} className="stat-card relative group">
-              <div className="flex items-start justify-between">
-                <div className="flex items-start gap-3 flex-1">
-                  {item.cover_url ? (
-                    <img src={item.cover_url} alt="" className="w-12 h-16 object-cover rounded-sm shrink-0 bg-dark-700" />
-                  ) : null}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-dark-100">{item.title}</h3>
-                    <p className="text-xs text-dark-400 mt-0.5">{item.genre} {item.platform && `• ${item.platform}`}</p>
-                  </div>
-                </div>
-                <span className={`badge border text-[10px] ${getStatusColor(item.status)}`}>{item.status}</span>
-              </div>
-
-              <div className="mt-3 space-y-1.5">
-                <div className="flex justify-between text-xs">
-                  <span className="text-dark-400">Temporadas</span>
-                  <span className="text-dark-200">{item.seasons_watched} / {item.total_seasons}</span>
-                </div>
-                <div className="w-full h-1.5 bg-dark-700 rounded-full overflow-hidden">
-                  <div className="h-full bg-accent-500 rounded-full" style={{ width: `${item.total_seasons > 0 ? (item.seasons_watched / item.total_seasons) * 100 : 0}%` }} />
-                </div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-dark-400">Episódios</span>
-                  <span className="text-dark-200">{item.episodes_watched} / {item.total_episodes || '?'}</span>
-                </div>
-                {item.rating && (
-                  <div className="flex justify-between text-xs mt-1">
-                    <span className="text-dark-400">Nota</span>
-                    <span className={`font-bold ${getRatingColor(item.rating)}`}>{item.rating} ({ratingLabel(item.rating, 'Série')})</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="absolute bottom-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button onClick={() => openEdit(item)} className="p-1.5 rounded-sm hover:bg-dark-600"><Edit3 size={13} className="text-dark-400 hover:text-accent-400" /></button>
-                <button onClick={() => setDeleteTarget(item)} className="p-1.5 rounded-sm hover:bg-dark-600"><Trash2 size={13} className="text-dark-400 hover:text-red-400" /></button>
-              </div>
-            </div>
-          ))}
-        </div>
-        {filtered.length === 0 && <div className="text-center text-dark-400 py-12">Nenhuma série encontrada</div>}
-      </div>
+    <Page>
+      <MediaShelf
+        title="Séries"
+        tag="Série"
+        doneLabel="concluídas"
+        activeStatus="Assistindo"
+        statusList={[...STATUS_LIST]}
+        search={search}
+        onSearch={setSearch}
+        status={filterStatus}
+        onStatus={setFilterStatus}
+        onAdd={openAdd}
+        onEdit={openEdit}
+        onDelete={setDeleteTarget}
+        entries={items.map(item => ({
+          id: item.id,
+          title: item.title,
+          cover: (item as any).cover_url,
+          status: item.status,
+          date: item.end_date,
+          rating: item.rating ?? null,
+          raw: item,
+          rows: [
+          ['Gênero', item.genre],
+          ['Temporadas', <span className="dot">{item.seasons_watched}/{item.total_seasons}</span>],
+          ['Episódios', <span className="dot">{item.episodes_watched}/{item.total_episodes || '?'}</span>],
+          ['Nota', item.rating ? <span className="dot">{item.rating}</span> : ''],
+          ['Onde', item.platform],
+          ['Terminou em', item.end_date ? <span className="dot">{formatDateBR(item.end_date)}</span> : ''],
+        ],
+        }))}
+      />
 
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Editar Série' : 'Adicionar Série'}>
         <div className="grid grid-cols-2 gap-4">
@@ -225,6 +187,6 @@ export default function TvShowsPage() {
       </Modal>
 
       <ConfirmDialog isOpen={!!deleteTarget} onClose={() => setDeleteTarget(null)} onConfirm={deleteItem} title="Excluir Série" message={`Excluir "${deleteTarget?.title}"?`} />
-    </div>
+    </Page>
   );
 }

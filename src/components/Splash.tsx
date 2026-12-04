@@ -110,7 +110,7 @@ export default function Splash({ onDone }: { onDone?: () => void }) {
             <span key={i} aria-hidden="true" style={{ animationDelay: `${300 + i * 34}ms` }}>{c}</span>
           ))}
         </h2>
-        <div className="lk-splash-fade lcd grid gap-[3px] p-1" style={{ gridTemplateColumns: `repeat(${CELLS}, 11px)` }} aria-hidden="true">
+        <div className="lk-splash-fade lk-lcd grid gap-[3px] p-1" style={{ gridTemplateColumns: `repeat(${CELLS}, 11px)` }} aria-hidden="true">
           {Array.from({ length: CELLS }, (_, i) => (
             <i key={i} className={`h-3 rounded-[2px] ${i < filled ? 'bg-[var(--lk-lcd-ink)] shadow-[0_0_6px_var(--lk-lcd-ink)]' : 'bg-[var(--lk-lcd-ink)] opacity-10'}`} />
           ))}

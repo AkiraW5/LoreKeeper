@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, ChevronDown, ChevronRight, Layers, Check, Edit3, Link2, Unlink } from 'lucide-react';
+import { Trash2, Edit3, Link2, Unlink } from 'lucide-react';
+import { PageHead, Win, Empty, Page, N, pad2 } from '../components/aero';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
-import SearchBar from '../components/SearchBar';
 import ApiSearchBox from '../components/ApiSearchBox';
 import { GameSeries, GameSeriesEntry, CompletedGame } from '../types';
 import { generateId, formatDateBR } from '../lib/utils';
@@ -245,172 +245,96 @@ export default function GameSeriesPage() {
     g.name.toLowerCase().includes(linkSearch.toLowerCase())
   );
 
+  const completeCount = seriesList.filter((sr: any) => sr.mainCount > 0 && sr.mainCompleted === sr.mainCount).length;
+  const abbr = (name: string, series: string) => {
+    let n = name.startsWith(series) ? name.slice(series.length).replace(/^[:\s-]+/, '') : name;
+    if (!n) n = name;
+    return n.length <= 4 ? n : n.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
+  };
+
   return (
-    <div className="p-6 flex flex-col h-full">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-dark-100 flex items-center gap-2">
-            <Layers size={24} className="text-purple-400" />
-            Séries de Jogos
-          </h1>
-          <p className="text-sm text-dark-400 mt-1">
-            {seriesList.length} séries rastreadas
-          </p>
-        </div>
-        <button onClick={() => setAddSeriesModal(true)} className="btn-primary flex items-center gap-2">
-          <Plus size={16} />
-          Nova Série
-        </button>
-      </div>
+    <Page>
+      <PageHead
+        title="Séries de jogos"
+        meta={[<><N>{pad2(seriesList.length)}</N> séries</>, <><N>{pad2(completeCount)}</N> completas</>]}
+        actions={<button onClick={() => setAddSeriesModal(true)} className="btn">Nova série</button>}
+      />
 
-      {/* Search */}
-      <div className="w-72 mb-4">
-        <SearchBar value={search} onChange={setSearch} placeholder="Buscar série..." />
-      </div>
-
-      {/* Series Grid */}
-      <div className="flex-1 overflow-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {filtered.map((series: any) => {
-            const isExpanded = expandedSeries.has(series.id);
-            const pct = series.totalCount > 0
-              ? Math.round((series.completedCount / series.totalCount) * 100)
-              : 0;
-
-            const entries = series.entries || [];
-            const byRecentCompleted = [...entries]
-              .filter((e: any) => e.is_completed && (e.cover_url || e.linked_game?.cover_url))
-              .sort((a: any, b: any) => (b.completion_date || '').localeCompare(a.completion_date || ''));
-            const mainWithCover = entries.find((e: any) => e.is_main && (e.cover_url || e.linked_game?.cover_url));
-            const firstWithCover = entries.find((e: any) => e.cover_url || e.linked_game?.cover_url);
-            const coverEntry = byRecentCompleted[0] || mainWithCover || firstWithCover;
-            const seriesCover = coverEntry ? ((coverEntry as any).cover_url || coverEntry.linked_game?.cover_url || '') : '';
-
-            const mainEntries = entries.filter((e: any) => e.is_main);
-            const spinoffEntries = entries.filter((e: any) => !e.is_main);
-
-            return (
-              <article key={series.id} className="bg-dark-800/50 border border-dark-700/50 rounded-2xl overflow-hidden">
-                <div className="p-4">
-                  <div className="flex gap-4">
-                    <button
-                      className="w-20 h-28 shrink-0 rounded-lg bg-dark-700 overflow-hidden border border-dark-600/70"
-                      onClick={() => toggleExpand(series.id)}
-                      title={isExpanded ? 'Recolher série' : 'Expandir série'}
-                    >
-                      {seriesCover ? (
-                        <img src={seriesCover} alt={series.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-[10px] text-dark-500">Sem capa</div>
-                      )}
+      <div style={{ marginTop: 22 }}>
+        <Win title="Suas séries" meta={`${pad2(filtered.length)} de ${pad2(seriesList.length)}`}>
+          <div className="tool"><input className="inp" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar série..." aria-label="Buscar série" style={{ maxWidth: 320 }} /></div>
+          {filtered.length === 0 && (
+            <Empty title={seriesList.length ? 'Nenhuma série encontrada' : 'Nenhuma série ainda'} text={seriesList.length ? 'Tente outro nome.' : 'Crie uma série e acompanhe quais jogos dela você já zerou.'} action={!seriesList.length && <button className="btn" onClick={() => setAddSeriesModal(true)}>Nova série</button>} />
+          )}
+          <div className="sagas">
+            {filtered.map((series: any) => {
+              const isExpanded = expandedSeries.has(series.id);
+              const entries = series.entries || [];
+              const mainEntries = entries.filter((e: any) => e.is_main);
+              const spinoffEntries = entries.filter((e: any) => !e.is_main);
+              const full = series.mainCount > 0 && series.mainCompleted === series.mainCount;
+              const row = (entry: any, r: number) => (
+                <tr key={entry.id} style={{ ['--r' as any]: r }}>
+                  <td>
+                    <button type="button" className="lnk" style={{ textDecoration: 'none', color: 'var(--ink)', fontWeight: 400, fontSize: 15 }} onClick={() => toggleEntryCompletion(entry)} title={entry.is_completed ? 'Marcar como não concluído' : 'Marcar como concluído'}>
+                      {entry.name}
                     </button>
-
-                    <div className="flex-1 min-w-0">
-                      <button className="w-full text-left" onClick={() => toggleExpand(series.id)}>
-                        <div className="flex items-center gap-2">
-                          {isExpanded ? <ChevronDown size={17} className="text-dark-400" /> : <ChevronRight size={17} className="text-dark-400" />}
-                          <h3 className="font-semibold text-dark-100 truncate">{series.name}</h3>
+                    {entry.linked_game && <span className="note" style={{ marginLeft: 8, fontSize: 12 }}>vinculado</span>}
+                  </td>
+                  <td className="n dot">{entry.completion_date ? formatDateBR(entry.completion_date) : '—'}</td>
+                  <td className="n">
+                    <button type="button" className="lnk" style={{ textDecoration: 'none' }} onClick={() => toggleEntryCompletion(entry)}>
+                      {entry.is_completed ? <span className="have">✓ zerado</span> : <span className="nohave">pendente</span>}
+                    </button>
+                  </td>
+                  <td className="n" style={{ width: 96 }}>
+                    <span className="inline-flex gap-1">
+                      <button type="button" className="icon-btn" onClick={() => openEditEntry(entry)} title="Editar" aria-label="Editar entrada"><Edit3 size={13} /></button>
+                      <button type="button" className="icon-btn" onClick={() => (entry.linked_game ? unlinkGame(entry) : openLinkModal(entry))} title={entry.linked_game ? 'Desvincular' : 'Vincular com jogo zerado'} aria-label={entry.linked_game ? 'Desvincular' : 'Vincular'}>{entry.linked_game ? <Unlink size={13} /> : <Link2 size={13} />}</button>
+                      <button type="button" className="icon-btn" onClick={() => setDeleteTarget({ type: 'entry', id: entry.id, name: entry.name })} title="Excluir" aria-label="Excluir entrada"><Trash2 size={13} /></button>
+                    </span>
+                  </td>
+                </tr>
+              );
+              return (
+                <div key={series.id} className={`saga ${isExpanded ? 'open' : ''}`}>
+                  <button className="sh" type="button" aria-expanded={isExpanded} onClick={() => toggleExpand(series.id)}>
+                    <b>{series.name}</b>
+                    <span className="strk">
+                      {(mainEntries.length ? mainEntries : entries).map((e: any) => (
+                        <span key={e.id} className={`ce ${e.is_completed ? 'on' : ''}`} title={`${e.name}${e.is_completed ? ', concluído' : ''}`}><i>{abbr(e.name, series.name)}</i></span>
+                      ))}
+                      {!entries.length && <span className="ce"><i>vazia</i></span>}
+                    </span>
+                    <span className="dot sc">{series.completedCount}/{series.totalCount}</span>
+                    {full && <span className="stamp">✱ série principal completa</span>}
+                    <span className="chev" aria-hidden="true">›</span>
+                  </button>
+                  <div className="sb" inert={!isExpanded}><div className="sbi">
+                    {(
+                      <>
+                        <table>
+                          <thead><tr><th>Entrada</th><th className="n">Data</th><th className="n">Status</th><th className="n" /></tr></thead>
+                          <tbody>
+                            {mainEntries.map(row)}
+                            {spinoffEntries.length > 0 && <tr><td colSpan={4} className="sub">Spin-offs</td></tr>}
+                            {spinoffEntries.map((e: any, k: number) => row(e, mainEntries.length + k))}
+                            {!entries.length && <tr><td colSpan={4} className="note">Nenhum jogo nessa série.</td></tr>}
+                          </tbody>
+                        </table>
+                        <div className="flex flex-wrap gap-2" style={{ padding: '10px 0 14px' }}>
+                          <button type="button" className="btn ghost btn-sm" onClick={() => setAddEntryModal(series.id)}>Adicionar jogo</button>
+                          <button type="button" className="btn ghost btn-sm" onClick={() => autoLinkAll(series.id)}>Vincular com zerados</button>
+                          <button type="button" className="btn ghost btn-sm" onClick={() => setDeleteTarget({ type: 'series', id: series.id, name: series.name })}>Excluir série</button>
                         </div>
-                      </button>
-
-                      <p className="text-xs text-dark-400 mt-2">
-                        Zerado: {series.completedCount} / {series.totalCount} — {pct}%
-                        {series.mainCount > 0 && <span className="ml-2">• Principal: {series.mainCompleted}/{series.mainCount}</span>}
-                        {series.spinoffCount > 0 && <span className="ml-2">• Spin-off: {series.spinoffCompleted}/{series.spinoffCount}</span>}
-                      </p>
-
-                      <div className="mt-2 flex items-center gap-3">
-                        <div className="flex-1 h-2 bg-dark-700 rounded-full overflow-hidden">
-                          <div className="h-full bg-accent-500 rounded-full transition-all duration-300" style={{ width: `${pct}%` }} />
-                        </div>
-                        <span className="text-xs font-mono text-dark-300 w-10 text-right">{pct}%</span>
-                      </div>
-
-                      <div className="mt-3 flex items-center gap-1">
-                        <button
-                          onClick={e => { e.stopPropagation(); autoLinkAll(series.id); }}
-                          className="p-1.5 rounded-sm hover:bg-dark-700 transition-colors"
-                          title="Auto-vincular com jogos zerados"
-                        >
-                          <Link2 size={14} className="text-dark-400 hover:text-green-400" />
-                        </button>
-                        <button
-                          onClick={e => { e.stopPropagation(); setAddEntryModal(series.id); }}
-                          className="p-1.5 rounded-sm hover:bg-dark-700 transition-colors"
-                          title="Adicionar jogo"
-                        >
-                          <Plus size={14} className="text-dark-400 hover:text-accent-400" />
-                        </button>
-                        <button
-                          onClick={e => { e.stopPropagation(); setDeleteTarget({ type: 'series', id: series.id, name: series.name }); }}
-                          className="p-1.5 rounded-sm hover:bg-dark-700 transition-colors"
-                          title="Excluir série"
-                        >
-                          <Trash2 size={14} className="text-dark-400 hover:text-red-400" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {isExpanded && (
-                    <div className="mt-4 space-y-3">
-                      {mainEntries.length > 0 && (
-                        <div>
-                          <p className="text-xs font-display font-extrabold text-dark-400 font-semibold mb-2">Série Principal</p>
-                          <div className="flex items-center gap-2 overflow-x-auto pb-2">
-                            {mainEntries.map((entry: any, idx: number) => (
-                              <React.Fragment key={entry.id}>
-                                <EntryRow
-                                  entry={entry}
-                                  onToggle={toggleEntryCompletion}
-                                  onEdit={openEditEntry}
-                                  onLink={openLinkModal}
-                                  onUnlink={unlinkGame}
-                                  onDelete={(e) => setDeleteTarget({ type: 'entry', id: e.id, name: e.name })}
-                                />
-                                {idx < mainEntries.length - 1 && <ChevronRight size={14} className="text-dark-500 shrink-0" />}
-                              </React.Fragment>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {spinoffEntries.length > 0 && (
-                        <div>
-                          <p className="text-xs font-display font-extrabold text-dark-400 font-semibold mb-2">Spin-offs</p>
-                          <div className="flex items-center gap-2 overflow-x-auto pb-2">
-                            {spinoffEntries.map((entry: any, idx: number) => (
-                              <React.Fragment key={entry.id}>
-                                <EntryRow
-                                  entry={entry}
-                                  onToggle={toggleEntryCompletion}
-                                  onEdit={openEditEntry}
-                                  onLink={openLinkModal}
-                                  onUnlink={unlinkGame}
-                                  onDelete={(e) => setDeleteTarget({ type: 'entry', id: e.id, name: e.name })}
-                                />
-                                {idx < spinoffEntries.length - 1 && <ChevronRight size={14} className="text-dark-500 shrink-0" />}
-                              </React.Fragment>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {entries.length === 0 && (
-                        <p className="text-xs text-dark-500 py-2">Nenhum jogo nessa série</p>
-                      )}
-                    </div>
-                  )}
+                      </>
+                    )}
+                  </div></div>
                 </div>
-              </article>
-            );
-          })}
-
-        {filtered.length === 0 && (
-          <div className="text-center text-dark-400 py-12">Nenhuma série encontrada</div>
-        )}
-      </div>
+              );
+            })}
+          </div>
+        </Win>
       </div>
 
       {/* Add Series Modal */}
@@ -589,72 +513,7 @@ export default function GameSeriesPage() {
           deleteTarget?.type === 'series' ? ' Todos os jogos da série serão removidos.' : ''
         }`}
       />
-    </div>
+    </Page>
   );
 }
 
-function EntryRow({
-  entry,
-  onToggle,
-  onEdit,
-  onLink,
-  onUnlink,
-  onDelete,
-}: {
-  entry: GameSeriesEntry & { linked_game_id?: string };
-  onToggle: (e: GameSeriesEntry) => void;
-  onEdit: (e: GameSeriesEntry) => void;
-  onLink: (e: GameSeriesEntry) => void;
-  onUnlink: (e: GameSeriesEntry) => void;
-  onDelete: (e: GameSeriesEntry) => void;
-}) {
-  const previewCover = (entry as any).cover_url || (entry as any).linked_game?.cover_url || '';
-
-  return (
-    <div className="group w-40 shrink-0 bg-dark-900/60 border border-dark-700/60 rounded-xl overflow-hidden">
-      <div className="relative h-24 bg-dark-800">
-        {previewCover ? (
-          <img src={previewCover} alt={entry.name} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-[10px] text-dark-500">Sem capa</div>
-        )}
-        <button
-          onClick={() => onToggle(entry)}
-          className={`absolute top-1.5 left-1.5 w-5 h-5 rounded border flex items-center justify-center transition-colors ${
-            entry.is_completed
-              ? 'bg-green-500/25 border-green-500 text-green-300'
-              : 'bg-dark-950/85 border-dark-500 text-dark-300 hover:border-dark-300'
-          }`}
-          title={entry.is_completed ? 'Marcar como não concluído' : 'Marcar como concluído'}
-        >
-          {!!entry.is_completed && <Check size={11} />}
-        </button>
-      </div>
-
-      <div className="p-2">
-        <p className={`text-xs font-medium line-clamp-2 ${entry.is_completed ? 'text-dark-300 line-through' : 'text-dark-100'}`} title={entry.name}>{entry.name}</p>
-        <p className="text-[10px] text-dark-500 font-mono mt-1">{entry.completion_date ? formatDateBR(entry.completion_date) : '—'}</p>
-
-        <div className="mt-1.5 flex items-center justify-end gap-1 opacity-90 group-hover:opacity-100">
-          <button onClick={() => onEdit(entry)} className="p-1 rounded-sm hover:bg-dark-700" title="Editar data">
-            <Edit3 size={11} className="text-dark-400 hover:text-accent-400" />
-          </button>
-          <button
-            onClick={() => entry.linked_game ? onUnlink(entry) : onLink(entry)}
-            className="p-1 rounded-sm hover:bg-dark-700"
-            title={entry.linked_game ? 'Desvincular' : 'Vincular com jogo zerado'}
-          >
-            {entry.linked_game ? (
-              <Unlink size={11} className="text-accent-400 hover:text-red-400" />
-            ) : (
-              <Link2 size={11} className="text-dark-400 hover:text-green-400" />
-            )}
-          </button>
-          <button onClick={() => onDelete(entry)} className="p-1 rounded-sm hover:bg-dark-700" title="Excluir entrada">
-            <Trash2 size={11} className="text-dark-400 hover:text-red-400" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}

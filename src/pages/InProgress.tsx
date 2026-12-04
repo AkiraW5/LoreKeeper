@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Activity, Plus, Gamepad2, Tv, Play, BookOpen, Library, Flame } from 'lucide-react';
+import { Tv, Play, BookOpen, Library } from 'lucide-react';
+import { PageHead, Tabs, Win, Lcd, MiniCover, Pg, Empty, Page, N, pad2 } from '../components/aero';
 import ActivityHeatmap from '../components/ActivityHeatmap';
 
 interface TrackConfig {
@@ -55,6 +56,7 @@ export default function InProgressPage() {
   const [items, setItems] = useState<ProgressItem[]>([]);
   const [playingGames, setPlayingGames] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [kind, setKind] = useState<'all' | 'games' | 'tv_shows' | 'animes' | 'manga' | 'books'>('all');
 
   useEffect(() => { loadAll(); }, []);
 
@@ -101,138 +103,78 @@ export default function InProgressPage() {
     return candidates.sort((a, b) => b.pct - a.pct)[0];
   }, [items]);
 
-  const grouped = useMemo(() => {
-    return TRACKS.map(cfg => ({
-      cfg,
-      list: items.filter(i => i.table === cfg.table && (!highlight || i.id !== highlight.id || i.table !== highlight.table)),
-    })).filter(g => g.list.length > 0);
-  }, [items, highlight]);
+
+  const TAG: Record<string, string> = { tv_shows: 'Série', animes: 'Anime', manga: 'Mangá', books: 'Livro' };
+  const KIND: Record<string, string> = { tv_shows: 'Série', animes: 'Anime', manga: 'Mangá', books: 'Livro' };
+  const latest = [...items.map(i => i.updated_at), ...playingGames.map(g => g.updated_at)].filter(Boolean).sort().pop();
+  const showGames = kind === 'all' || kind === 'games';
+  const list = items.filter(i => kind === 'all' || i.table === kind);
+  const shown = (showGames ? playingGames.length : 0) + list.length;
 
   return (
-    <div className="p-6 h-full overflow-y-auto space-y-6">
-      {/* Hero */}
-      <section className="stat-card !p-6 relative overflow-hidden">
-        <div className="absolute -top-20 -right-16 w-56 h-56 rounded-full bg-accent-500/10 blur-3xl pointer-events-none" />
-        <div className="relative">
-          <p className="text-sm font-display font-extrabold  text-dark-400 flex items-center gap-2">
-            <Activity size={13} /> Em Andamento
-          </p>
-          <h1 className="mt-2 text-2xl md:text-3xl font-bold text-dark-100">
-            {totalInProgress === 0
-              ? 'Nada em andamento agora.'
-              : <>Você tem <span className="text-gradient">{totalInProgress}</span> {totalInProgress === 1 ? 'história aberta' : 'histórias abertas'}.</>}
-          </h1>
-          <p className="mt-2 text-dark-300 text-sm">
-            {highlight
-              ? <>Mais perto do fim: <span className="text-dark-100 font-semibold">{highlight.title}</span> ({highlight.pct}%). Continue de onde parou.</>
-              : 'Marque jogos como "jogando" e séries/livros como "assistindo/lendo" para acompanhar tudo aqui.'}
-          </p>
-        </div>
-      </section>
+    <Page>
+      <PageHead
+        title="Em andamento"
+        meta={[
+          <><N>{pad2(totalInProgress)}</N> itens abertos</>,
+          latest ? <>sessão mais recente {timeAgo(latest)}</> : null,
+        ]}
+        tabs={
+          <Tabs
+            label="Tipo"
+            value={kind}
+            onChange={setKind}
+            items={[
+              { key: 'all', label: 'Todos' }, { key: 'games', label: 'Jogos' }, { key: 'tv_shows', label: 'Séries' },
+              { key: 'animes', label: 'Animes' }, { key: 'manga', label: 'Mangás' }, { key: 'books', label: 'Livros' },
+            ]}
+          />
+        }
+      />
 
-      {/* Destaque */}
-      {highlight && (
-        <section className="relative rounded-3xl overflow-hidden border border-dark-700/60 min-h-[180px] flex">
-          {highlight.cover_url && (
-            <img src={highlight.cover_url} alt="" className="absolute inset-0 w-full h-full object-cover opacity-30 blur-xs scale-110" />
+      <div className="cols" style={{ marginTop: 22 }}>
+        <Win title="Lista" meta={pad2(shown)} i={0}>
+          {!loading && shown === 0 && (
+            <Empty title="Nada em andamento" text="Marque jogos como jogando e séries, animes, mangás ou livros como assistindo ou lendo." />
           )}
-          <div className="absolute inset-0 bg-linear-to-r from-dark-950 via-dark-950/90 to-dark-900/60" />
-          <div className="relative flex items-center gap-6 p-6 w-full">
-            {highlight.cover_url
-              ? <img src={highlight.cover_url} alt="" className="w-28 h-40 object-cover rounded-xl shrink-0 shadow-xl shadow-black/40" />
-              : <div className="w-28 h-40 rounded-xl shrink-0 bg-dark-700 flex items-center justify-center text-4xl">{highlight.config.emoji}</div>}
-            <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1.5 text-xs font-display font-extrabold text-accent-400">
-                <Flame size={12} /> Quase lá • {highlight.config.kind}
-              </span>
-              <h2 className="text-2xl font-bold text-dark-100 mt-1 line-clamp-2">{highlight.title}</h2>
-              <p className="text-xs text-dark-400 mt-1">{highlight.config.unitLabel}: {highlight.current} / {highlight.total} • {timeAgo(highlight.updated_at)}</p>
-              <div className="mt-3 max-w-md">
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-dark-300">{highlight.pct}%</span>
-                  <span className="text-dark-500">faltam {highlight.total - highlight.current} {highlight.config.unitShort}</span>
-                </div>
-                <div className="h-2.5 bg-dark-700/80 rounded-full overflow-hidden">
-                  <div className={`h-full bg-linear-to-r ${highlight.config.gradient} rounded-full transition-all duration-500`} style={{ width: `${highlight.pct}%` }} />
-                </div>
+          {showGames && playingGames.map(g => (
+            <div className="pr2" key={`g-${g.id}`}>
+              <MiniCover cover={g.cover_url} tag="game" />
+              <div className="pi">
+                <b title={g.name}>{g.name}</b>
+                <span>Jogo · {g.platform || 'PC'}{g.updated_at ? ` · última sessão ${timeAgo(g.updated_at)}` : ''}</span>
               </div>
-              <button onClick={() => bump(highlight)} className="btn-primary text-sm mt-4 inline-flex items-center gap-1.5">
-                <Plus size={15} /> +{highlight.config.step} {highlight.config.unitShort}
-              </button>
+              <div className="cnt">{g.expected_hours ? <><b>~{g.expected_hours}h</b><small>estimadas</small></> : <small>jogando</small>}</div>
+              <span className="stamp">✱ jogando</span>
             </div>
-          </div>
-        </section>
-      )}
-
-      {/* Jogos em andamento */}
-      {playingGames.length > 0 && (
-        <section>
-          <p className="text-xs font-display font-extrabold text-dark-400 mb-2.5 flex items-center gap-1.5">
-            <Gamepad2 size={13} className="text-accent-400" /> Jogando agora
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-            {playingGames.map(g => (
-              <div key={g.id} className="stat-card flex items-start gap-3">
-                {g.cover_url
-                  ? <img src={g.cover_url} alt="" className="w-12 h-16 object-cover rounded-sm shrink-0 bg-dark-700" />
-                  : <div className="w-12 h-16 rounded-sm shrink-0 bg-dark-700 flex items-center justify-center text-lg">🎮</div>}
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold text-dark-100 line-clamp-1" title={g.name}>{g.name}</h3>
-                  <p className="text-xs text-dark-400 mt-0.5 line-clamp-1">{g.platform || 'PC'} • {g.genre}</p>
-                  <span className="inline-block mt-2 text-[10px] px-2 py-0.5 rounded-full bg-accent-500/15 text-accent-400 border border-accent-500/30">
-                    🎮 Jogando{g.expected_hours ? ` • ~${g.expected_hours}h` : ''}
-                  </span>
-                </div>
+          ))}
+          {list.map(item => (
+            <div className="pr2" key={`${item.table}-${item.id}`}>
+              <MiniCover cover={item.cover_url} tag={TAG[item.table]} />
+              <div className="pi">
+                <b title={item.title}>{item.title}</b>
+                <span>{KIND[item.table]}{item.updated_at ? ` · última sessão ${timeAgo(item.updated_at)}` : ''}</span>
+                <Pg value={item.pct} />
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+              <div className="cnt"><b className="tick" key={item.current}>{item.current}/{item.total || '?'}</b><small>{item.config.unitLabel.toLowerCase()}</small></div>
+              <button type="button" className="btn ghost" onClick={() => bump(item)}>+{item.config.step} {item.config.unitShort}</button>
+            </div>
+          ))}
+        </Win>
+        <Win hot title="Mais perto do fim" i={1}>
+          {highlight ? (
+            <>
+              <Lcd className="one" items={[{ value: highlight.pct, unit: '%', label: highlight.title, hint: `faltam ${highlight.total - highlight.current} ${highlight.config.unitLabel.toLowerCase()}` }]} />
+              <p className="note">Mais perto do fim entre os {items.length} itens com progresso.</p>
+              <button type="button" className="btn" onClick={() => bump(highlight)}>+{highlight.config.step} {highlight.config.unitShort}</button>
+            </>
+          ) : (
+            <p className="note">Quando algo tiver progresso registrado, o mais perto do fim aparece aqui.</p>
+          )}
+        </Win>
+      </div>
 
-      {/* Mídia episódica / leitura, por tipo */}
-      {grouped.map(({ cfg, list }) => (
-        <section key={cfg.table}>
-          <p className="text-xs font-display font-extrabold text-dark-400 mb-2.5 flex items-center gap-1.5">
-            <span className={cfg.ring}>{cfg.icon}</span> {cfg.kind} • {cfg.emoji}
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-            {list.map(item => (
-              <div key={`${item.table}-${item.id}`} className="stat-card flex flex-col group">
-                <div className="flex items-start gap-3">
-                  {item.cover_url
-                    ? <img src={item.cover_url} alt="" className="w-12 h-16 object-cover rounded-sm shrink-0 bg-dark-700 group-hover:scale-105 transition-transform" />
-                    : <div className="w-12 h-16 rounded-sm shrink-0 bg-dark-700 flex items-center justify-center text-lg">{cfg.emoji}</div>}
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-dark-100 line-clamp-2 leading-tight" title={item.title}>{item.title}</h3>
-                    {item.updated_at && <p className="text-[10px] text-dark-500 mt-1">{timeAgo(item.updated_at)}</p>}
-                  </div>
-                </div>
-                <div className="mt-3">
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-dark-400">{cfg.unitLabel}</span>
-                    <span className="text-dark-200 font-mono">{item.current} / {item.total || '?'}</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-dark-700 rounded-full overflow-hidden">
-                    <div className={`h-full bg-linear-to-r ${cfg.gradient} rounded-full transition-all duration-300`} style={{ width: `${item.pct}%` }} />
-                  </div>
-                </div>
-                <button onClick={() => bump(item)} className="btn-secondary text-xs py-1.5 mt-3 flex items-center justify-center gap-1.5">
-                  <Plus size={13} /> +{cfg.step} {cfg.unitShort}
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      {/* Heatmap de atividade */}
       <ActivityHeatmap />
-
-      {!loading && totalInProgress === 0 && (
-        <div className="text-center text-dark-500 text-xs pb-4">
-          Dica: o mapa acima mostra tudo que você já concluiu ao longo do ano.
-        </div>
-      )}
-    </div>
+    </Page>
   );
 }

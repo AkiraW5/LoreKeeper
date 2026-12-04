@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Edit3, ListTodo, Gamepad2, Star, Clock, Shuffle, X } from 'lucide-react';
+import { PageHead, Tabs, Win, Box3D, Empty, Page, N, fmt, Pg } from '../components/aero';
+import DetailDialog from '../components/aero/DetailDialog';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
-import SearchBar from '../components/SearchBar';
 import ApiSearchBox from '../components/ApiSearchBox';
 import { GameBacklog, GAME_GENRES, CONSOLES } from '../types';
 import { generateId } from '../lib/utils';
@@ -30,16 +30,10 @@ const GAME_GENRE_MAP: Record<string, string> = {
 };
 
 const desireLabels: Record<number, string> = {
-  1: '😐', 2: '🙂', 3: '😊', 4: '🤩', 5: '🔥',
+  1: 'pouca', 2: 'alguma', 3: 'boa', 4: 'muita', 5: 'máxima',
 };
 
-const desireCardClasses: Record<number, string> = {
-  1: 'opacity-70 border-dark-700/40 saturate-50',
-  2: 'opacity-80 border-dark-700/50',
-  3: 'opacity-90 border-dark-700/60',
-  4: 'opacity-100 border-accent-500/25 shadow-md shadow-accent-500/5',
-  5: 'opacity-100 border-accent-500/45 shadow-lg shadow-accent-500/15 ring-1 ring-accent-500/30',
-};
+type SortKey = 'queue' | 'name' | 'platform' | 'hours' | 'desire';
 
 export default function GameBacklogPage() {
   const [items, setItems] = useState<GameBacklog[]>([]);
@@ -56,6 +50,9 @@ export default function GameBacklogPage() {
   const [rouletteMaxHours, setRouletteMaxHours] = useState(0);
   const [rouletteMinDesire, setRouletteMinDesire] = useState(1);
   const [rouletteOwnedOnly, setRouletteOwnedOnly] = useState(false);
+  const [sortKey, setSortKey] = useState<SortKey>('queue');
+  const [sortDir, setSortDir] = useState(1);
+  const [detail, setDetail] = useState<GameBacklog | null>(null);
 
   useEffect(() => {
     loadItems();
@@ -167,163 +164,113 @@ export default function GameBacklogPage() {
     })
     .slice(0, 5);
 
-  const totalHours = filtered.reduce((sum, i) => sum + i.expected_hours, 0);
+
+  const queueRank = new Map([...queueCandidates].sort((a, b) => {
+    if (b.desire_level !== a.desire_level) return b.desire_level - a.desire_level;
+    if (a.owned !== b.owned) return (b.owned ? 1 : 0) - (a.owned ? 1 : 0);
+    if (a.expected_hours !== b.expected_hours) return a.expected_hours - b.expected_hours;
+    return a.name.localeCompare(b.name);
+  }).map((g, i) => [g.id, i]));
+  const sortVal: Record<SortKey, (g: GameBacklog) => string | number> = {
+    queue: g => (g.currently_playing ? -1 : queueRank.get(g.id) ?? 9999),
+    name: g => g.name.toLowerCase(),
+    platform: g => g.platform,
+    hours: g => g.expected_hours,
+    desire: g => -g.desire_level,
+  };
+  const rows = [...filtered].sort((a, b) => {
+    const ka = sortVal[sortKey](a), kb = sortVal[sortKey](b);
+    return (ka < kb ? -1 : ka > kb ? 1 : 0) * sortDir;
+  });
+  const sortBtn = (k: SortKey, label: string) => (
+    <button type="button" aria-sort={sortKey === k ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'} onClick={() => { if (sortKey === k) setSortDir(d => -d); else { setSortKey(k); setSortDir(1); } }}>{label}</button>
+  );
+  const next = nextToPlay[0];
 
   return (
-    <div className="p-6 flex flex-col h-full">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-dark-100 flex items-center gap-2">
-            <ListTodo size={24} className="text-blue-400" />
-            Backlog de Jogos
-          </h1>
-          <p className="text-sm text-dark-400 mt-1">
-            {items.length} jogos no backlog • ~{totalHours}h estimadas
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => { setRouletteResult(null); setRouletteOpen(true); }} className="btn-secondary flex items-center gap-2">
-            <Shuffle size={16} />
-            O que jogar?
-          </button>
-          <button onClick={openAdd} className="btn-primary flex items-center gap-2">
-            <Plus size={16} />
-            Adicionar ao Backlog
-          </button>
-        </div>
-      </div>
+    <Page>
+      <PageHead
+        title="Backlog"
+        meta={[
+          <><N>{items.length}</N> jogos</>,
+          <><N>{fmt(items.reduce((s, i) => s + i.expected_hours, 0))}</N> horas estimadas</>,
+          <><N>{items.filter(i => i.owned).length}</N> que você já tem</>,
+        ]}
+        tabs={<Tabs label="Filtro" value={filterPlaying ? 'playing' : 'all'} onChange={k => setFilterPlaying(k === 'playing')} items={[{ key: 'all', label: 'Todos' }, { key: 'playing', label: 'Jogando agora' }]} />}
+        actions={<>
+          <button onClick={() => { setRouletteResult(null); setRouletteOpen(true); }} className="btn ghost">O que jogar?</button>
+          <button onClick={openAdd} className="btn">Adicionar</button>
+        </>}
+      />
 
-      {/* Filters */}
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-72">
-          <SearchBar value={search} onChange={setSearch} placeholder="Buscar jogo..." />
-        </div>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={filterPlaying}
-            onChange={e => setFilterPlaying(e.target.checked)}
-            className="accent-accent-500 w-4 h-4"
-          />
-          <span className="text-sm text-dark-300">Jogando agora</span>
-        </label>
-      </div>
-
-      {/* Grid */}
-      <div className="flex-1 overflow-auto">
-        {nextToPlay.length > 0 && (
-          <section className="mb-5">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-display font-extrabold text-dark-200">Próximo a Jogar</h2>
-              <p className="text-xs text-dark-400">Top {nextToPlay.length} da fila</p>
+      <div className="cols" style={{ marginTop: 22 }}>
+        <Win title="Fila" meta={String(filtered.length)} i={0}>
+          <div className="tool"><input className="inp" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar jogo..." aria-label="Buscar no backlog" /></div>
+          {rows.length === 0 ? (
+            <Empty title={search ? `Nada com “${search}”` : 'Nenhum jogo no backlog'} text={search ? 'Tente outro nome ou limpe a busca.' : 'Adicione o que você quer jogar e monte sua fila.'} />
+          ) : (
+            <div className="scroll">
+              <table>
+                <thead><tr>
+                  <th>{sortBtn('name', 'Jogo')}</th><th>{sortBtn('platform', 'Plataforma')}</th><th>Gênero</th>
+                  <th className="n">{sortBtn('hours', 'Horas')}</th><th className="n">{sortBtn('desire', 'Vontade')}</th><th className="n">Tenho</th>
+                </tr></thead>
+                <tbody>
+                  {rows.map(g => (
+                    <tr key={g.id} onClick={() => setDetail(g)} style={{ cursor: 'pointer' }}>
+                      <td>{g.name}{!!g.currently_playing && <span className="have"> ✱ jogando</span>}</td>
+                      <td>{g.platform}</td><td>{g.genre}</td>
+                      <td className="n"><span className="dot">{g.expected_hours}</span> h</td>
+                      <td className="n"><span className="dot">{g.desire_level}</span>/5</td>
+                      <td className="n">{g.owned ? <span className="have">✓</span> : <span className="nohave">—</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-              {nextToPlay.map((item, idx) => (
-                <article
-                  key={`next-${item.id}`}
-                  className={`group rounded-xl overflow-hidden border bg-dark-800/60 ${idx === 0 ? 'xl:col-span-2 border-accent-500/40' : 'border-dark-700/60'}`}
-                >
-                  <div className="p-3 flex items-start gap-3">
-                    <div className={`shrink-0 rounded-md overflow-hidden bg-dark-700 ${idx === 0 ? 'w-20 h-28' : 'w-14 h-20'}`}>
-                      {item.cover_url ? (
-                        <img src={item.cover_url} alt={item.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-[10px] text-dark-500">Sem capa</div>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent-500/20 border border-accent-500/40 text-accent-300">#{idx + 1}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-dark-950/80 border border-dark-500/60 text-yellow-300">
-                          {desireLabels[item.desire_level]} {item.desire_level}/5
-                        </span>
-                      </div>
-                      <h3 className={`font-semibold text-dark-100 line-clamp-1 ${idx === 0 ? 'text-base' : 'text-sm'}`} title={item.name}>{item.name}</h3>
-                      <p className="text-xs text-dark-400 mt-1 line-clamp-1">{item.genre} • {item.platform}</p>
-                      <p className="text-xs text-dark-500 mt-1">~{item.expected_hours}h {item.owned ? '• Já tenho' : '• Não tenho ainda'}</p>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {filtered.map(item => (
-            <article
-              key={item.id}
-              className={`relative group rounded-xl border bg-dark-800/55 p-4 transition-all duration-200 hover:-translate-y-0.5 ${
-                item.currently_playing ? 'border-green-500/30 bg-green-500/5' : ''
-              } ${desireCardClasses[item.desire_level]}`}
-            >
-              {!!item.currently_playing && (
-                <div className="absolute top-3 right-3">
-                  <span className="badge bg-green-500/20 text-green-400 border border-green-500/30">
-                    <Gamepad2 size={10} className="mr-1" /> Jogando
-                  </span>
-                </div>
+          )}
+        </Win>
+        <Win hot title="Próximo a jogar" i={1}>
+          {next ? (
+            <div className="next">
+              <div className="shelf" style={{ gridTemplateColumns: 'minmax(0,150px)', justifyContent: 'center' }}>
+                <Box3D title={next.name} cover={next.cover_url} tag="Game" onClick={() => setDetail(next)} />
+              </div>
+              <h3>{next.name}</h3>
+              <p className="note">{next.platform} · {next.genre} · cerca de <span className="dot">{next.expected_hours}</span> h · vontade {desireLabels[next.desire_level]}</p>
+              {nextToPlay.length > 1 && (
+                <table style={{ textAlign: 'left', marginTop: 8 }}><tbody>
+                  {nextToPlay.slice(1).map((g, k) => (
+                    <tr key={g.id} onClick={() => setDetail(g)} style={{ cursor: 'pointer' }}><td className="dot" style={{ color: 'var(--faint)', width: 28 }}>{k + 2}</td><td>{g.name}</td><td className="n"><span className="dot">{g.expected_hours}</span> h</td></tr>
+                  ))}
+                </tbody></table>
               )}
-
-              <div className="flex items-start gap-3">
-                {item.cover_url ? (
-                  <img src={item.cover_url} alt={item.name} className="w-14 h-20 object-cover rounded-sm shrink-0 bg-dark-700" />
-                ) : null}
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold text-dark-100 pr-20">{item.name}</h3>
-                  <p className="text-xs text-dark-400 mt-1">{item.genre} • {item.platform}</p>
-                  <div className="mt-2 w-full h-1.5 bg-dark-700/70 rounded-full overflow-hidden" title={`Prioridade ${item.desire_level}/5`}>
-                    <div
-                      className={`h-full rounded-full ${item.desire_level >= 4 ? 'bg-accent-500' : item.desire_level === 3 ? 'bg-blue-400' : 'bg-dark-500'}`}
-                      style={{ width: `${(item.desire_level / 5) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 mt-3">
-                <div className="flex items-center gap-1">
-                  <Clock size={12} className="text-dark-400" />
-                  <span className="text-xs text-dark-300">~{item.expected_hours}h</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Star size={12} className="text-yellow-400" />
-                  <span className="text-xs text-dark-300">
-                    {desireLabels[item.desire_level]} {item.desire_level}/5
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 mt-3">
-                {item.owned ? (
-                  <span className="badge bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[10px]">
-                    ✔ Tenho
-                  </span>
-                ) : (
-                  <span className="badge bg-dark-600 text-dark-400 border border-dark-500 text-[10px]">
-                    ✖ Não tenho
-                  </span>
-                )}
-              </div>
-
-              {/* Actions */}
-              <div className="absolute bottom-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button onClick={() => openEdit(item)} className="p-1.5 rounded-sm hover:bg-dark-600">
-                  <Edit3 size={13} className="text-dark-400 hover:text-accent-400" />
-                </button>
-                <button onClick={() => setDeleteTarget(item)} className="p-1.5 rounded-sm hover:bg-dark-600">
-                  <Trash2 size={13} className="text-dark-400 hover:text-red-400" />
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {filtered.length === 0 && (
-          <div className="text-center text-dark-400 py-12">Nenhum jogo no backlog</div>
-        )}
+            </div>
+          ) : (
+            <Empty title="Fila vazia" text="Quando houver jogos no backlog, o próximo da fila aparece aqui." />
+          )}
+        </Win>
       </div>
+
+      <DetailDialog
+        open={!!detail}
+        kind="Backlog"
+        extra={detail?.currently_playing ? 'jogando' : undefined}
+        title={detail?.name || ''}
+        cover={detail?.cover_url}
+        rows={detail ? [
+          ['Plataforma', detail.platform],
+          ['Gênero', detail.genre],
+          ['Horas', <span className="dot">~{detail.expected_hours} h</span>],
+          ['Vontade', <span><span className="dot">{detail.desire_level}/5</span> {desireLabels[detail.desire_level]}</span>],
+          ['Tenho', detail.owned ? 'Sim' : 'Ainda não'],
+        ] : []}
+        onClose={() => setDetail(null)}
+        onEdit={() => { const d = detail!; setDetail(null); openEdit(d); }}
+        onDelete={() => { const d = detail!; setDetail(null); setDeleteTarget(d); }}
+      >
+        {detail && <div style={{ marginTop: 10 }}><Pg value={(detail.desire_level / 5) * 100} /></div>}
+      </DetailDialog>
 
       {/* Modal */}
       <Modal
@@ -421,7 +368,7 @@ export default function GameBacklogPage() {
             </div>
             <div>
               <label className="block text-xs font-medium text-dark-300 mb-1">
-                Vontade de Jogar: {desireLabels[formData.desire_level]} {formData.desire_level}/5
+                Vontade de jogar: {formData.desire_level}/5 ({desireLabels[formData.desire_level]})
               </label>
               <input
                 type="range"
@@ -465,7 +412,7 @@ export default function GameBacklogPage() {
       </Modal>
 
       {/* Roulette Modal */}
-      <Modal isOpen={rouletteOpen} onClose={() => setRouletteOpen(false)} title="🎰 O que jogar agora?" width="max-w-lg">
+      <Modal isOpen={rouletteOpen} onClose={() => setRouletteOpen(false)} title="O que jogar agora?" width="max-w-lg">
         <div className="space-y-4">
           {/* Filters */}
           <div className="grid grid-cols-2 gap-3">
@@ -496,7 +443,7 @@ export default function GameBacklogPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-dark-300 mb-1">
-                Vontade mínima: {desireLabels[rouletteMinDesire]} {rouletteMinDesire}/5
+                Vontade mínima: {rouletteMinDesire}/5
               </label>
               <input
                 type="range"
@@ -523,40 +470,24 @@ export default function GameBacklogPage() {
             <button
               onClick={spinRoulette}
               disabled={rouletteSpinning}
-              className={`px-6 py-3 rounded-xl font-bold text-lg transition-all ${
-                rouletteSpinning
-                  ? 'bg-accent-500/30 text-accent-300 animate-pulse cursor-not-allowed'
-                  : 'bg-accent-500 hover:bg-accent-600 text-white shadow-lg shadow-accent-500/25'
-              }`}
+              className="btn"
             >
-              {rouletteSpinning ? '🎲 Girando...' : '🎲 Girar Roleta!'}
+              {rouletteSpinning ? <><span className="spin" aria-hidden="true" />Girando…</> : 'Girar a roleta'}
             </button>
           </div>
 
           {/* Result */}
           {rouletteResult && (
-            <div className={`mt-4 p-4 rounded-xl border transition-all ${
-              rouletteSpinning
-                ? 'border-dark-600 bg-dark-700/50'
-                : 'border-accent-500/50 bg-accent-500/10 shadow-lg shadow-accent-500/10'
-            }`}>
-              <p className="text-xs text-dark-400 mb-1">{rouletteSpinning ? 'Selecionando...' : '🎉 Você deve jogar:'}</p>
-              <h3 className="text-xl font-bold text-dark-100">{rouletteResult.name}</h3>
-              <div className="flex items-center gap-4 mt-2 text-sm text-dark-300">
-                <span>{rouletteResult.genre}</span>
-                <span>•</span>
-                <span>{rouletteResult.platform}</span>
-                <span>•</span>
-                <span>~{rouletteResult.expected_hours}h</span>
-                <span>•</span>
-                <span>{desireLabels[rouletteResult.desire_level]} {rouletteResult.desire_level}/5</span>
-              </div>
-            </div>
+            <div className="lcd one" style={{ marginTop: 16 }}><div className="k">
+              <span style={{ marginTop: 0 }}>{rouletteSpinning ? 'Selecionando…' : 'Você deve jogar'}</span>
+              <b style={{ fontSize: 22, marginTop: 6, fontFamily: '"M PLUS Rounded 1c", sans-serif', fontWeight: 800 }}>{rouletteResult.name}</b>
+              <i>{rouletteResult.genre} · {rouletteResult.platform} · ~{rouletteResult.expected_hours} h · vontade {rouletteResult.desire_level}/5</i>
+            </div></div>
           )}
 
           {rouletteResult === null && !rouletteSpinning && (
             <p className="text-xs text-dark-500 text-center py-2">
-              Configure os filtros e clique em "Girar Roleta!"
+              Escolha os filtros e gire a roleta.
             </p>
           )}
         </div>
@@ -569,6 +500,6 @@ export default function GameBacklogPage() {
         title="Excluir do Backlog"
         message={`Tem certeza que deseja remover "${deleteTarget?.name}" do backlog?`}
       />
-    </div>
+    </Page>
   );
 }

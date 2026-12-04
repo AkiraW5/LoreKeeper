@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Flame, CalendarDays, Activity, Star } from 'lucide-react';
+import { Win, Lcd } from './aero';
 
 const MONTH_ABBR = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -20,11 +20,11 @@ function parseDateSafe(raw: any): Date | null {
 const keyOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 function levelClass(count: number): string {
-  if (count <= 0) return 'bg-dark-700/40';
-  if (count === 1) return 'bg-green-500/30';
-  if (count === 2) return 'bg-green-500/55';
-  if (count <= 4) return 'bg-green-500/80';
-  return 'bg-green-400';
+  if (count <= 0) return 'hm-0';
+  if (count === 1) return 'hm-1';
+  if (count === 2) return 'hm-2';
+  if (count <= 4) return 'hm-3';
+  return 'hm-4';
 }
 
 export default function ActivityHeatmap() {
@@ -103,81 +103,65 @@ export default function ActivityHeatmap() {
   const years = Array.from({ length: 6 }, (_, i) => currentYear - i);
 
   return (
-    <section className="rounded-3xl border border-dark-700/60 bg-dark-900/70 p-6 relative overflow-hidden">
-      <div className="absolute -top-16 -right-10 w-48 h-48 rounded-full bg-green-500/5 blur-3xl pointer-events-none" />
-      <div className="relative">
-        <div className="flex items-start justify-between mb-5">
-          <div>
-            <p className="text-sm font-display font-extrabold  text-dark-400">Mapa de Atividade</p>
-            <h2 className="mt-1 text-xl font-bold text-dark-100">Sua consistência em {year}</h2>
+    <Win
+      title={`Sua consistência em ${year}`}
+      meta={`${total} conclusões`}
+      i={2}
+      className="sec"
+      extra={
+        <select value={year} onChange={e => setYear(parseInt(e.target.value))} aria-label="Ano" className="hm-year">
+          {years.map(y => <option key={y} value={y}>{y}</option>)}
+        </select>
+      }
+    >
+      <Lcd
+        className="mini3"
+        items={[
+          { value: total, label: 'Conclusões' },
+          { value: activeDays, label: 'Dias ativos' },
+          { value: bestStreak, label: 'Melhor sequência' },
+          { value: favWeekday, label: 'Dia favorito' },
+        ]}
+      />
+      <div className="overflow-x-auto pb-1">
+        <div className="inline-block">
+          <div className="flex gap-[3px] mb-1 ml-[30px]">
+            {weeks.map((_, col) => {
+              const label = monthLabels.find(m => m.col === col);
+              return (
+                <div key={col} className="w-[12px] text-[10px] relative" style={{ color: 'var(--faint)' }}>
+                  {label && <span className="absolute left-0 -top-0.5 whitespace-nowrap">{label.label}</span>}
+                </div>
+              );
+            })}
           </div>
-          <select value={year} onChange={e => setYear(parseInt(e.target.value))} className="select-field w-24 text-xs py-1.5">
-            {years.map(y => <option key={y} value={y}>{y}</option>)}
-          </select>
-        </div>
-
-        {/* stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-          <StatChip icon={<Activity size={15} />} color="text-green-400" value={total} label="conclusões" />
-          <StatChip icon={<CalendarDays size={15} />} color="text-accent-400" value={activeDays} label="dias ativos" />
-          <StatChip icon={<Flame size={15} />} color="text-orange-400" value={bestStreak} label="melhor sequência" />
-          <StatChip icon={<Star size={15} />} color="text-yellow-400" value={favWeekday} label="dia favorito" />
-        </div>
-
-        <div className="overflow-x-auto pb-1">
-          <div className="inline-block">
-            <div className="flex gap-[3px] mb-1 ml-[30px]">
-              {weeks.map((_, col) => {
-                const label = monthLabels.find(m => m.col === col);
-                return (
-                  <div key={col} className="w-[12px] text-[9px] text-dark-500 relative">
-                    {label && <span className="absolute left-0 -top-0.5 whitespace-nowrap">{label.label}</span>}
-                  </div>
-                );
-              })}
-            </div>
-            <div className="flex">
-              <div className="flex flex-col gap-[3px] mr-1.5 text-[9px] text-dark-500">
-                {['', 'Seg', '', 'Qua', '', 'Sex', ''].map((d, i) => (
-                  <div key={i} className="h-[12px] leading-[12px]">{d}</div>
-                ))}
-              </div>
-              <div className="flex gap-[3px]">
-                {weeks.map((week, col) => (
-                  <div key={col} className="flex flex-col gap-[3px]">
-                    {week.map((cell, row) => (
-                      <div
-                        key={row}
-                        className={`w-[12px] h-[12px] rounded-[3px] transition-colors hover:ring-1 hover:ring-green-400/60 ${cell ? levelClass(cell.count) : 'bg-transparent'}`}
-                        title={cell ? `${cell.date.toLocaleDateString('pt-BR')} • ${cell.count} ${cell.count === 1 ? 'conclusão' : 'conclusões'}` : ''}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center justify-end gap-1.5 mt-2 text-[9px] text-dark-500">
-              <span>menos</span>
-              {['bg-dark-700/40', 'bg-green-500/30', 'bg-green-500/55', 'bg-green-500/80', 'bg-green-400'].map(c => (
-                <div key={c} className={`w-[12px] h-[12px] rounded-[3px] ${c}`} />
+          <div className="flex">
+            <div className="flex flex-col gap-[3px] mr-1.5 text-[10px]" style={{ color: 'var(--faint)' }}>
+              {['', 'Seg', '', 'Qua', '', 'Sex', ''].map((d, i) => (
+                <div key={i} className="h-[12px] leading-[12px]">{d}</div>
               ))}
-              <span>mais</span>
             </div>
+            <div className="flex gap-[3px]">
+              {weeks.map((week, col) => (
+                <div key={col} className="flex flex-col gap-[3px]">
+                  {week.map((cell, row) => (
+                    <div
+                      key={row}
+                      className={`hm ${cell ? levelClass(cell.count) : 'hm-none'}`}
+                      title={cell ? `${cell.date.toLocaleDateString('pt-BR')} • ${cell.count} ${cell.count === 1 ? 'conclusão' : 'conclusões'}` : ''}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-1.5 mt-2 text-[11px]" style={{ color: 'var(--faint)' }}>
+            <span>menos</span>
+            {['hm-0', 'hm-1', 'hm-2', 'hm-3', 'hm-4'].map(c => <div key={c} className={`hm ${c}`} />)}
+            <span>mais</span>
           </div>
         </div>
       </div>
-    </section>
-  );
-}
-
-function StatChip({ icon, color, value, label }: { icon: React.ReactNode; color: string; value: React.ReactNode; label: string }) {
-  return (
-    <div className="rounded-2xl border border-dark-700/50 bg-dark-800/50 px-3 py-2.5 flex items-center gap-3">
-      <span className={color}>{icon}</span>
-      <div className="leading-tight min-w-0">
-        <p className="text-lg font-bold text-dark-100 truncate">{value}</p>
-        <p className="text-[10px] text-dark-400">{label}</p>
-      </div>
-    </div>
+    </Win>
   );
 }

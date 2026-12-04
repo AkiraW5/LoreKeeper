@@ -6,13 +6,6 @@ import { getAchievementRarity, rarityMeta, TrophyRarity } from '../lib/achieveme
 export const SOUND_KEY = 'lk:achievementSound';
 const SHOW_MS = 5000;
 
-const RARITY_STYLE: Record<TrophyRarity, { ring: string; glow: string; bar: string }> = {
-  bronze: { ring: 'border-amber-600/50', glow: 'shadow-amber-600/20', bar: 'from-amber-700 to-amber-400' },
-  silver: { ring: 'border-slate-300/50', glow: 'shadow-slate-300/20', bar: 'from-slate-500 to-slate-200' },
-  gold: { ring: 'border-yellow-400/60', glow: 'shadow-yellow-400/25', bar: 'from-yellow-600 to-yellow-300' },
-  platinum: { ring: 'border-cyan-300/60', glow: 'shadow-cyan-300/25', bar: 'from-cyan-600 to-cyan-200' },
-};
-
 // Arpejo curto gerado na hora (sem arquivo de áudio); raridades maiores ganham mais notas.
 const NOTES: Record<TrophyRarity, number[]> = {
   bronze: [659.25, 987.77],
@@ -65,38 +58,27 @@ export default function AchievementToast({ onOpen }: { onOpen: () => void }) {
 
   const rarity = getAchievementRarity(current);
   const meta = rarityMeta(rarity);
-  const style = RARITY_STYLE[rarity];
 
   return (
-    <div className="fixed top-14 right-5 z-50 w-80" role="status" aria-live="polite">
-      <button
-        key={current.id}
-        onClick={() => { setQueue([]); onOpen(); }}
-        className={`toast-in relative w-full overflow-hidden rounded-xl border ${style.ring} bg-dark-800/95 backdrop-blur-md shadow-2xl ${style.glow} text-left`}
-      >
-        <div className="absolute inset-0 bg-linear-to-r from-yellow-500/10 via-transparent to-transparent" />
-        <div className="relative flex items-center gap-3 p-3.5">
-          <div className={`achievement-pop w-12 h-12 shrink-0 rounded-xl border ${style.ring} bg-dark-900/70 flex items-center justify-center text-2xl`}>
-            {current.icon}
+    <div className="toast show" role="status" aria-live="polite" key={current.id}>
+      <button type="button" onClick={() => { setQueue([]); onOpen(); }} className="block w-full text-left" style={{ all: 'unset', display: 'block', width: '100%', cursor: 'pointer' }}>
+        <div className="card hot">
+          <div className="ct">
+            <h2>Conquista{queue.length > 1 ? ` · +${queue.length - 1}` : ''}</h2>
+            <span className="dot">+{current.xp} XP</span>
+            <div className="wb" aria-hidden="true"><i /><i /><i /></div>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-display font-extrabold text-yellow-300/90 flex items-center gap-1">
-              <Trophy size={10} /> Conquista desbloqueada
-              {queue.length > 1 && <span className="tracking-normal normal-case text-dark-400">· +{queue.length - 1}</span>}
-            </p>
-            <p className="text-sm font-semibold text-dark-50 truncate">{current.name}</p>
-            <p className="text-[11px] text-dark-400 truncate">{current.description}</p>
+          <div className="pad">
+            <div className="tb">
+              <div className={`medal medal-${rarity}`}><Trophy size={20} strokeWidth={2.4} /></div>
+              <div className="min-w-0">
+                <b className="truncate">{current.name}</b>
+                <p className="truncate">{current.description}</p>
+                <p style={{ fontSize: 12 }}>{meta.label}</p>
+              </div>
+            </div>
           </div>
-          <div className="text-right shrink-0">
-            <p className="text-xs font-bold text-gradient">+{current.xp} XP</p>
-            <p className="text-[10px] text-dark-400">{meta.emoji} {meta.label}</p>
-          </div>
-        </div>
-        <div className="h-0.5 bg-dark-700">
-          <div
-            className={`h-full bg-linear-to-r ${style.bar}`}
-            style={{ animation: `toast-progress ${SHOW_MS}ms linear forwards` }}
-          />
+          <div className="bar"><i style={{ animationDuration: `${SHOW_MS}ms` }} /></div>
         </div>
       </button>
     </div>

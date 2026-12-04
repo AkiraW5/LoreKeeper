@@ -1,0 +1,69 @@
+/* ===== Encaixe no app (Electron) ===== */
+.aero{background:var(--bg);color:var(--ink);font:15px/1.5 Hind,system-ui,sans-serif}
+.aero-main{padding:0;position:relative}
+.aero-main>.page-enter{position:relative;z-index:1}
+.aero-page .aero-inner{padding:24px clamp(16px,3vw,40px) 48px;max-width:1260px}
+.floor{left:236px;bottom:36px}
+.aero-side{position:relative}
+.aero-brand{display:flex;align-items:center;gap:10px;padding:2px 6px 10px;border-bottom:1px solid var(--line)}
+.aero-brand svg{filter:drop-shadow(0 2px 3px #0b62b355)}
+html.night .aero-brand svg{filter:drop-shadow(0 2px 8px #3aa8ff55)}
+.aero-brand b{font:800 18px/1 "M PLUS Rounded 1c",sans-serif;color:var(--deep);letter-spacing:-.01em}
+html.night .aero-brand b{color:#e4f1ff}
+.grp .ni{width:100%;font:inherit;background:none;text-align:left;cursor:pointer}
+.grp .ni{position:relative;z-index:1}
+.aero-side .pill{left:12px;right:12px}
+.aero-side .grp .ni.on{background:transparent;border-color:transparent;box-shadow:none}
+.aero-side .grp .ni.on .l::before{content:none}
+/* barra de título */
+.aero-titlebar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 12px;background:linear-gradient(180deg,#ffffff,#e2f1fb);border-bottom:1px solid var(--line2);color:var(--deep);position:relative}
+.aero-titlebar::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(#ffffffb0,#ffffff00);pointer-events:none}
+html.night .aero-titlebar{background:linear-gradient(180deg,#16304a,#0b1726);border-bottom-color:var(--line2);color:#e4f1ff}
+html.night .aero-titlebar::after{background:linear-gradient(#ffffff1a,#ffffff00)}
+.tb-btn{all:unset;width:14px;height:14px;border-radius:50%;cursor:pointer;position:relative;z-index:1;box-shadow:0 0 0 1px #0b62b366}
+.tb-min{background:radial-gradient(circle at 35% 30%,#fff 0 15%,#bfeaff 35%,#48c6f0 75%,#1683d8)}
+.tb-max{background:radial-gradient(circle at 35% 30%,#fff 0 15%,#ffe7a8 35%,#ffc24a 75%,#e8901a)}
+.tb-close{background:radial-gradient(circle at 35% 30%,#fff 0 12%,#ff9e9e 32%,#e2463f 75%,#a8231d);box-shadow:0 0 0 1px #7a1a15}
+html.night .tb-btn{box-shadow:0 0 0 1px #000}
+.tb-btn:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.dock .mode button{border-left-width:1px}
+/* botões do app herdam a forma da prévia */
+.btn,.btn-primary,.btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:disabled,.btn-primary:disabled,.btn-secondary:disabled{cursor:default;filter:saturate(.6);opacity:.7;transform:none}
+.btn-danger{font:800 14px "M PLUS Rounded 1c",sans-serif;color:#fff;border:1px solid #a8231d;border-radius:999px;padding:9px 20px;min-height:42px;background:linear-gradient(180deg,#ff9e9e 0%,#e2463f 50%,#c9302a 52%,#d83a33 100%);box-shadow:inset 0 1px 0 #ffffffaa,0 3px 6px #a8231d33;text-shadow:0 1px 0 #a8231d;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-sm{min-height:34px;padding:5px 14px;font-size:13px}
+.head .meta b.dot{color:var(--acc);font-size:16px;font-weight:900}
+.card .pad>.note:first-child{margin-top:-4px}
+.cols>*,.cols3>*{min-width:0}
+.grid-gap{display:grid;gap:22px}
+.inp{display:block}
+select.inp{appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.lbl2{display:block;font:800 13px "M PLUS Rounded 1c",sans-serif;color:var(--mute);margin:0 0 4px}
+.aero-main>.floor{position:fixed;z-index:0}
+.toast{bottom:52px}
+.toast .tb .medal{color:#fff}
+.medal-bronze{background:radial-gradient(circle at 35% 28%,#fff 0 12%,#f6cfa2 30%,#c47a3a 70%,#7a3f17)!important;box-shadow:0 0 0 3px #fff,0 0 0 4px #c47a3a!important}
+.medal-silver{background:radial-gradient(circle at 35% 28%,#fff 0 12%,#e8eef4 30%,#9fb1c2 70%,#6f8497)!important;box-shadow:0 0 0 3px #fff,0 0 0 4px #9fb1c2!important}
+.medal-platinum{background:radial-gradient(circle at 35% 28%,#fff 0 12%,#bfeaff 30%,#48c6f0 70%,#1683d8)!important;box-shadow:0 0 0 3px #fff,0 0 0 4px #48c6f0!important}
+html.night .toast .tb .medal{box-shadow:0 0 0 3px #0b1726,0 0 0 4px var(--line2)}
+/* mapa de atividade: células do visor */
+.hm{width:12px;height:12px;border-radius:3px}
+.hm-none{background:transparent}
+.hm-0{background:var(--inset);border:1px solid var(--line)}
+.hm-1{background:#bfeaff}.hm-2{background:#7fd6ff}.hm-3{background:#2a9fea}.hm-4{background:linear-gradient(180deg,#8ad9ff,#1683d8);box-shadow:inset 0 1px 0 #ffffffaa}
+html.night .hm-1{background:#7fe3ff33}html.night .hm-2{background:#7fe3ff66}html.night .hm-3{background:#48c6f0}html.night .hm-4{background:var(--pho);box-shadow:0 0 6px #7fe3ff88}
+.hm-year{position:relative;z-index:1;margin-bottom:6px;font:900 13px Doto,monospace;color:var(--acc-d);background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:2px 8px}
+.sec{margin-bottom:22px}
+/* diálogos */
+.dlg .card.dlg-wide{width:100%}
+.dlg .card.max-w-sm{max-width:24rem}.dlg .card.max-w-md{max-width:28rem}.dlg .card.max-w-lg{max-width:32rem}.dlg .card.max-w-xl{max-width:36rem}.dlg .card.max-w-2xl{max-width:42rem}.dlg .card.max-w-3xl{max-width:48rem}.dlg .card.max-w-4xl{max-width:56rem}
+.dlg-body{max-height:calc(100vh - 160px);overflow-y:auto}
+.dlg .ct .xbtn{margin-left:auto;align-self:center;margin-bottom:6px;margin-right:2px}
+.dlg .ct .dot+.xbtn{margin-left:8px}
+.dlg-body label{color:var(--mute)}
+.icon-btn{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;color:var(--mute)}
+.icon-btn:hover{background:var(--inset);color:var(--ink)}
+.icon-btn:focus-visible{outline:2px solid var(--sun)}
+.dt .pace{display:block;font-size:12px;margin-top:6px}
+.warn{color:#e8901a;font-weight:600}
+html.night .warn{color:#ffc24a}

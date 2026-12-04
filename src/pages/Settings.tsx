@@ -166,7 +166,7 @@ export default function SettingsPage() {
     <div className="p-6 h-full overflow-y-auto space-y-6">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl border border-dark-700/60">
-        <div className="absolute inset-0 bg-gradient-to-br from-accent-500/20 via-dark-900 to-purple-500/15" />
+        <div className="absolute inset-0 bg-linear-to-br from-accent-500/20 via-dark-900 to-purple-500/15" />
         <div className="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-accent-500/10 blur-3xl" />
         <div className="relative z-10 px-6 py-7 md:px-8 flex flex-wrap items-end justify-between gap-6">
           <div>

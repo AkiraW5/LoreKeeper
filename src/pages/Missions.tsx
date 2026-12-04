@@ -121,17 +121,17 @@ export default function MissionsPage() {
                     <p className="text-sm text-dark-400 mt-1 ml-7">{m.description}</p>
                   )}
                   {m.cover_url && (
-                    <img src={m.cover_url} alt="" className="w-16 h-20 object-cover rounded ml-7 mt-2" />
+                    <img src={m.cover_url} alt="" className="w-16 h-20 object-cover rounded-sm ml-7 mt-2" />
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => syncFromGames(m)} className="p-1.5 rounded hover:bg-dark-600 transition-colors" title="Sincronizar com jogos zerados">
+                  <button onClick={() => syncFromGames(m)} className="p-1.5 rounded-sm hover:bg-dark-600 transition-colors" title="Sincronizar com jogos zerados">
                     <Trophy size={14} className="text-dark-400 hover:text-green-400" />
                   </button>
-                  <button onClick={() => openEdit(m)} className="p-1.5 rounded hover:bg-dark-600 transition-colors">
+                  <button onClick={() => openEdit(m)} className="p-1.5 rounded-sm hover:bg-dark-600 transition-colors">
                     <Edit3 size={14} className="text-dark-400 hover:text-accent-400" />
                   </button>
-                  <button onClick={() => setDeleteTarget(m)} className="p-1.5 rounded hover:bg-dark-600 transition-colors">
+                  <button onClick={() => setDeleteTarget(m)} className="p-1.5 rounded-sm hover:bg-dark-600 transition-colors">
                     <Trash2 size={14} className="text-dark-400 hover:text-red-400" />
                   </button>
                 </div>

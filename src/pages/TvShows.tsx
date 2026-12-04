@@ -89,7 +89,7 @@ export default function TvShowsPage() {
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-3 flex-1">
                   {item.cover_url ? (
-                    <img src={item.cover_url} alt="" className="w-12 h-16 object-cover rounded shrink-0 bg-dark-700" />
+                    <img src={item.cover_url} alt="" className="w-12 h-16 object-cover rounded-sm shrink-0 bg-dark-700" />
                   ) : null}
                   <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-dark-100">{item.title}</h3>
@@ -120,8 +120,8 @@ export default function TvShowsPage() {
               </div>
 
               <div className="absolute bottom-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button onClick={() => openEdit(item)} className="p-1.5 rounded hover:bg-dark-600"><Edit3 size={13} className="text-dark-400 hover:text-accent-400" /></button>
-                <button onClick={() => setDeleteTarget(item)} className="p-1.5 rounded hover:bg-dark-600"><Trash2 size={13} className="text-dark-400 hover:text-red-400" /></button>
+                <button onClick={() => openEdit(item)} className="p-1.5 rounded-sm hover:bg-dark-600"><Edit3 size={13} className="text-dark-400 hover:text-accent-400" /></button>
+                <button onClick={() => setDeleteTarget(item)} className="p-1.5 rounded-sm hover:bg-dark-600"><Trash2 size={13} className="text-dark-400 hover:text-red-400" /></button>
               </div>
             </div>
           ))}

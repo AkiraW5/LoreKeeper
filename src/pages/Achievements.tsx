@@ -129,7 +129,7 @@ export default function AchievementsPage() {
 
         <div className="rounded-2xl border border-dark-700/50 bg-dark-800/65 p-4">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-accent-500 to-cyan-500 flex items-center justify-center shrink-0">
+            <div className="w-16 h-16 rounded-xl bg-linear-to-br from-accent-500 to-cyan-500 flex items-center justify-center shrink-0">
               <span className="text-2xl font-black text-white">{levelInfo.level}</span>
             </div>
             <div className="min-w-0 flex-1">
@@ -142,7 +142,7 @@ export default function AchievementsPage() {
               </p>
               <div className="w-full h-3 bg-dark-700 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-accent-500 to-cyan-400 rounded-full transition-all duration-500"
+                  className="h-full bg-linear-to-r from-accent-500 to-cyan-400 rounded-full transition-all duration-500"
                   style={{ width: `${levelPct}%` }}
                 />
               </div>
@@ -201,7 +201,7 @@ export default function AchievementsPage() {
                         <span>{Math.round(pct)}%</span>
                       </div>
                       <div className="h-1 bg-dark-700 rounded-full overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-accent-500 to-cyan-400 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
+                        <div className="h-full bg-linear-to-r from-accent-500 to-cyan-400 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   )}
@@ -251,7 +251,7 @@ export default function AchievementsPage() {
                       <span className="text-[10px] text-dark-500 font-mono shrink-0">{Math.min(p.current, p.target)}/{p.target}</span>
                     </div>
                     <div className="h-1.5 bg-dark-700 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-accent-500 to-cyan-400 rounded-full" style={{ width: `${pct}%` }} />
+                      <div className="h-full bg-linear-to-r from-accent-500 to-cyan-400 rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 ))}

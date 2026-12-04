@@ -74,7 +74,7 @@ export default function AchievementToast({ onOpen }: { onOpen: () => void }) {
         onClick={() => { setQueue([]); onOpen(); }}
         className={`toast-in relative w-full overflow-hidden rounded-xl border ${style.ring} bg-dark-800/95 backdrop-blur-md shadow-2xl ${style.glow} text-left`}
       >
-        <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/10 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-r from-yellow-500/10 via-transparent to-transparent" />
         <div className="relative flex items-center gap-3 p-3.5">
           <div className={`achievement-pop w-12 h-12 shrink-0 rounded-xl border ${style.ring} bg-dark-900/70 flex items-center justify-center text-2xl`}>
             {current.icon}
@@ -94,7 +94,7 @@ export default function AchievementToast({ onOpen }: { onOpen: () => void }) {
         </div>
         <div className="h-0.5 bg-dark-700">
           <div
-            className={`h-full bg-gradient-to-r ${style.bar}`}
+            className={`h-full bg-linear-to-r ${style.bar}`}
             style={{ animation: `toast-progress ${SHOW_MS}ms linear forwards` }}
           />
         </div>

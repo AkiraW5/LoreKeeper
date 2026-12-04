@@ -330,21 +330,21 @@ export default function GameSeriesPage() {
                       <div className="mt-3 flex items-center gap-1">
                         <button
                           onClick={e => { e.stopPropagation(); autoLinkAll(series.id); }}
-                          className="p-1.5 rounded hover:bg-dark-700 transition-colors"
+                          className="p-1.5 rounded-sm hover:bg-dark-700 transition-colors"
                           title="Auto-vincular com jogos zerados"
                         >
                           <Link2 size={14} className="text-dark-400 hover:text-green-400" />
                         </button>
                         <button
                           onClick={e => { e.stopPropagation(); setAddEntryModal(series.id); }}
-                          className="p-1.5 rounded hover:bg-dark-700 transition-colors"
+                          className="p-1.5 rounded-sm hover:bg-dark-700 transition-colors"
                           title="Adicionar jogo"
                         >
                           <Plus size={14} className="text-dark-400 hover:text-accent-400" />
                         </button>
                         <button
                           onClick={e => { e.stopPropagation(); setDeleteTarget({ type: 'series', id: series.id, name: series.name }); }}
-                          className="p-1.5 rounded hover:bg-dark-700 transition-colors"
+                          className="p-1.5 rounded-sm hover:bg-dark-700 transition-colors"
                           title="Excluir série"
                         >
                           <Trash2 size={14} className="text-dark-400 hover:text-red-400" />
@@ -458,7 +458,7 @@ export default function GameSeriesPage() {
           </div>
           {newEntryCoverUrl && (
             <div className="px-3 py-3 bg-dark-700/30 rounded-xl flex items-center gap-3">
-              <img src={newEntryCoverUrl} alt="" className="w-14 h-20 object-cover rounded bg-dark-700" />
+              <img src={newEntryCoverUrl} alt="" className="w-14 h-20 object-cover rounded-sm bg-dark-700" />
               <p className="text-xs text-dark-400">Capa será salva junto com a entrada da série.</p>
             </div>
           )}
@@ -511,7 +511,7 @@ export default function GameSeriesPage() {
           />
           {editEntryCoverUrl && (
             <div className="px-3 py-3 bg-dark-700/30 rounded-xl flex items-center gap-3">
-              <img src={editEntryCoverUrl} alt="" className="w-14 h-20 object-cover rounded bg-dark-700" />
+              <img src={editEntryCoverUrl} alt="" className="w-14 h-20 object-cover rounded-sm bg-dark-700" />
               <p className="text-xs text-dark-400">Capa da entrada da série.</p>
             </div>
           )}
@@ -636,12 +636,12 @@ function EntryRow({
         <p className="text-[10px] text-dark-500 font-mono mt-1">{entry.completion_date ? formatDateBR(entry.completion_date) : '—'}</p>
 
         <div className="mt-1.5 flex items-center justify-end gap-1 opacity-90 group-hover:opacity-100">
-          <button onClick={() => onEdit(entry)} className="p-1 rounded hover:bg-dark-700" title="Editar data">
+          <button onClick={() => onEdit(entry)} className="p-1 rounded-sm hover:bg-dark-700" title="Editar data">
             <Edit3 size={11} className="text-dark-400 hover:text-accent-400" />
           </button>
           <button
             onClick={() => entry.linked_game ? onUnlink(entry) : onLink(entry)}
-            className="p-1 rounded hover:bg-dark-700"
+            className="p-1 rounded-sm hover:bg-dark-700"
             title={entry.linked_game ? 'Desvincular' : 'Vincular com jogo zerado'}
           >
             {entry.linked_game ? (
@@ -650,7 +650,7 @@ function EntryRow({
               <Link2 size={11} className="text-dark-400 hover:text-green-400" />
             )}
           </button>
-          <button onClick={() => onDelete(entry)} className="p-1 rounded hover:bg-dark-700" title="Excluir entrada">
+          <button onClick={() => onDelete(entry)} className="p-1 rounded-sm hover:bg-dark-700" title="Excluir entrada">
             <Trash2 size={11} className="text-dark-400 hover:text-red-400" />
           </button>
         </div>

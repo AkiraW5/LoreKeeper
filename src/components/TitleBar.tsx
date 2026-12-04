@@ -11,19 +11,19 @@ export default function TitleBar() {
       <div className="titlebar-no-drag flex items-center gap-1">
         <button
           onClick={() => window.api.minimize()}
-          className="w-8 h-7 flex items-center justify-center rounded hover:bg-dark-700 transition-colors"
+          className="w-8 h-7 flex items-center justify-center rounded-sm hover:bg-dark-700 transition-colors"
         >
           <Minus size={14} className="text-dark-300" />
         </button>
         <button
           onClick={() => window.api.maximize()}
-          className="w-8 h-7 flex items-center justify-center rounded hover:bg-dark-700 transition-colors"
+          className="w-8 h-7 flex items-center justify-center rounded-sm hover:bg-dark-700 transition-colors"
         >
           <Square size={11} className="text-dark-300" />
         </button>
         <button
           onClick={() => window.api.close()}
-          className="w-8 h-7 flex items-center justify-center rounded hover:bg-red-600 transition-colors"
+          className="w-8 h-7 flex items-center justify-center rounded-sm hover:bg-red-600 transition-colors"
         >
           <X size={14} className="text-dark-300" />
         </button>

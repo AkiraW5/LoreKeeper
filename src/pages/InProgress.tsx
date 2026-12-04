@@ -134,9 +134,9 @@ export default function InProgressPage() {
       {highlight && (
         <section className="relative rounded-3xl overflow-hidden border border-dark-700/60 min-h-[180px] flex">
           {highlight.cover_url && (
-            <img src={highlight.cover_url} alt="" className="absolute inset-0 w-full h-full object-cover opacity-30 blur-sm scale-110" />
+            <img src={highlight.cover_url} alt="" className="absolute inset-0 w-full h-full object-cover opacity-30 blur-xs scale-110" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-dark-950 via-dark-950/90 to-dark-900/60" />
+          <div className="absolute inset-0 bg-linear-to-r from-dark-950 via-dark-950/90 to-dark-900/60" />
           <div className="relative flex items-center gap-6 p-6 w-full">
             {highlight.cover_url
               ? <img src={highlight.cover_url} alt="" className="w-28 h-40 object-cover rounded-xl shrink-0 shadow-xl shadow-black/40" />
@@ -153,7 +153,7 @@ export default function InProgressPage() {
                   <span className="text-dark-500">faltam {highlight.total - highlight.current} {highlight.config.unitShort}</span>
                 </div>
                 <div className="h-2.5 bg-dark-700/80 rounded-full overflow-hidden">
-                  <div className={`h-full bg-gradient-to-r ${highlight.config.gradient} rounded-full transition-all duration-500`} style={{ width: `${highlight.pct}%` }} />
+                  <div className={`h-full bg-linear-to-r ${highlight.config.gradient} rounded-full transition-all duration-500`} style={{ width: `${highlight.pct}%` }} />
                 </div>
               </div>
               <button onClick={() => bump(highlight)} className="btn-primary text-sm mt-4 inline-flex items-center gap-1.5">
@@ -174,8 +174,8 @@ export default function InProgressPage() {
             {playingGames.map(g => (
               <div key={g.id} className="stat-card flex items-start gap-3">
                 {g.cover_url
-                  ? <img src={g.cover_url} alt="" className="w-12 h-16 object-cover rounded shrink-0 bg-dark-700" />
-                  : <div className="w-12 h-16 rounded shrink-0 bg-dark-700 flex items-center justify-center text-lg">🎮</div>}
+                  ? <img src={g.cover_url} alt="" className="w-12 h-16 object-cover rounded-sm shrink-0 bg-dark-700" />
+                  : <div className="w-12 h-16 rounded-sm shrink-0 bg-dark-700 flex items-center justify-center text-lg">🎮</div>}
                 <div className="min-w-0 flex-1">
                   <h3 className="font-semibold text-dark-100 line-clamp-1" title={g.name}>{g.name}</h3>
                   <p className="text-xs text-dark-400 mt-0.5 line-clamp-1">{g.platform || 'PC'} • {g.genre}</p>
@@ -200,8 +200,8 @@ export default function InProgressPage() {
               <div key={`${item.table}-${item.id}`} className="stat-card flex flex-col group">
                 <div className="flex items-start gap-3">
                   {item.cover_url
-                    ? <img src={item.cover_url} alt="" className="w-12 h-16 object-cover rounded shrink-0 bg-dark-700 group-hover:scale-105 transition-transform" />
-                    : <div className="w-12 h-16 rounded shrink-0 bg-dark-700 flex items-center justify-center text-lg">{cfg.emoji}</div>}
+                    ? <img src={item.cover_url} alt="" className="w-12 h-16 object-cover rounded-sm shrink-0 bg-dark-700 group-hover:scale-105 transition-transform" />
+                    : <div className="w-12 h-16 rounded-sm shrink-0 bg-dark-700 flex items-center justify-center text-lg">{cfg.emoji}</div>}
                   <div className="min-w-0 flex-1">
                     <h3 className="font-semibold text-dark-100 line-clamp-2 leading-tight" title={item.title}>{item.title}</h3>
                     {item.updated_at && <p className="text-[10px] text-dark-500 mt-1">{timeAgo(item.updated_at)}</p>}
@@ -213,7 +213,7 @@ export default function InProgressPage() {
                     <span className="text-dark-200 font-mono">{item.current} / {item.total || '?'}</span>
                   </div>
                   <div className="w-full h-1.5 bg-dark-700 rounded-full overflow-hidden">
-                    <div className={`h-full bg-gradient-to-r ${cfg.gradient} rounded-full transition-all duration-300`} style={{ width: `${item.pct}%` }} />
+                    <div className={`h-full bg-linear-to-r ${cfg.gradient} rounded-full transition-all duration-300`} style={{ width: `${item.pct}%` }} />
                   </div>
                 </div>
                 <button onClick={() => bump(item)} className="btn-secondary text-xs py-1.5 mt-3 flex items-center justify-center gap-1.5">

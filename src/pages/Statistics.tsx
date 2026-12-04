@@ -277,7 +277,7 @@ export default function StatisticsPage() {
             <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-2">
               {stats.mediaComparison.map((m, i) => (
                 <span key={i} className="text-[11px] text-dark-400 flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm" style={{ background: MEDIA_COLORS[m.key] }} /> {m.name} ({m.value})
+                  <span className="w-2.5 h-2.5 rounded-xs" style={{ background: MEDIA_COLORS[m.key] }} /> {m.name} ({m.value})
                 </span>
               ))}
             </div>

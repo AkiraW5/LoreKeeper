@@ -1,6 +1,108 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-dark-50: #f0f0f0;
+  --color-dark-100: #e0e0e0;
+  --color-dark-200: #c0c0c0;
+  --color-dark-300: #a0a0a0;
+  --color-dark-400: #808080;
+  --color-dark-500: #606060;
+  --color-dark-600: #404040;
+  --color-dark-700: #2a2a2e;
+  --color-dark-800: #1e1e22;
+  --color-dark-900: #141418;
+  --color-dark-950: #0a0a0e;
+
+  --color-accent-50: #f5f3ff;
+  --color-accent-100: #ede9fe;
+  --color-accent-200: #ddd6fe;
+  --color-accent-300: #c4b5fd;
+  --color-accent-400: #a78bfa;
+  --color-accent-500: #7c3aed;
+  --color-accent-600: #6d28d9;
+  --color-accent-700: #5b21b6;
+  --color-accent-800: #4c1d95;
+  --color-accent-900: #3b0764;
+  --color-accent: #7c3aed;
+
+  --color-gold: #fbbf24;
+  --color-platinum: #94a3b8;
+
+  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+  --font-mono: JetBrains Mono, monospace;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility stat-card {
+  @apply bg-dark-800/60 backdrop-blur-xs border border-dark-700/50 rounded-xl p-5 transition-all duration-300 hover:border-accent-500/30 hover:shadow-lg hover:shadow-accent-500/5;
+}
+
+@utility btn-primary {
+  @apply px-4 py-2 bg-accent-500 hover:bg-accent-600 text-white font-medium rounded-lg transition-all duration-200 active:scale-95;
+}
+
+@utility btn-secondary {
+  @apply px-4 py-2 bg-dark-700 hover:bg-dark-600 text-dark-100 font-medium rounded-lg transition-all duration-200 border border-dark-600 active:scale-95;
+}
+
+@utility btn-danger {
+  @apply px-4 py-2 bg-red-600/80 hover:bg-red-600 text-white font-medium rounded-lg transition-all duration-200 active:scale-95;
+}
+
+@utility input-field {
+  @apply w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-dark-100 placeholder-dark-400 focus:outline-hidden focus:border-accent-500 focus:ring-1 focus:ring-accent-500/30 transition-all duration-200;
+}
+
+@utility select-field {
+  @apply w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-dark-100 focus:outline-hidden focus:border-accent-500 focus:ring-1 focus:ring-accent-500/30 transition-all duration-200 cursor-pointer appearance-none;
+}
+
+@utility table-row {
+  @apply border-b border-dark-700/50 hover:bg-dark-800/50 transition-colors duration-150;
+}
+
+@utility badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
+
+@utility modal-overlay {
+  @apply fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50;
+}
+
+@utility modal-content {
+  @apply bg-dark-800 border border-dark-600 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto;
+}
+
+@utility text-gradient {
+  @apply bg-linear-to-r from-accent-400 to-purple-400 bg-clip-text text-transparent;
+}
+
+@utility achievement-pop {
+  animation: achievement-pop 500ms ease-out;
+}
+
+@utility toast-in {
+  animation: toast-in 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
 
 @layer base {
   * {
@@ -38,62 +140,6 @@
 
   .titlebar-no-drag {
     -webkit-app-region: no-drag;
-  }
-}
-
-@layer components {
-  .stat-card {
-    @apply bg-dark-800/60 backdrop-blur-sm border border-dark-700/50 rounded-xl p-5 transition-all duration-300 hover:border-accent-500/30 hover:shadow-lg hover:shadow-accent-500/5;
-  }
-
-  .btn-primary {
-    @apply px-4 py-2 bg-accent-500 hover:bg-accent-600 text-white font-medium rounded-lg transition-all duration-200 active:scale-95;
-  }
-
-  .btn-secondary {
-    @apply px-4 py-2 bg-dark-700 hover:bg-dark-600 text-dark-100 font-medium rounded-lg transition-all duration-200 border border-dark-600 active:scale-95;
-  }
-
-  .btn-danger {
-    @apply px-4 py-2 bg-red-600/80 hover:bg-red-600 text-white font-medium rounded-lg transition-all duration-200 active:scale-95;
-  }
-
-  .input-field {
-    @apply w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-dark-100 placeholder-dark-400 focus:outline-none focus:border-accent-500 focus:ring-1 focus:ring-accent-500/30 transition-all duration-200;
-  }
-
-  .select-field {
-    @apply w-full px-3 py-2 bg-dark-900 border border-dark-600 rounded-lg text-dark-100 focus:outline-none focus:border-accent-500 focus:ring-1 focus:ring-accent-500/30 transition-all duration-200 cursor-pointer appearance-none;
-  }
-
-  .table-row {
-    @apply border-b border-dark-700/50 hover:bg-dark-800/50 transition-colors duration-150;
-  }
-
-  .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
-  }
-
-  .modal-overlay {
-    @apply fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50;
-  }
-
-  .modal-content {
-    @apply bg-dark-800 border border-dark-600 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto;
-  }
-}
-
-@layer utilities {
-  .text-gradient {
-    @apply bg-gradient-to-r from-accent-400 to-purple-400 bg-clip-text text-transparent;
-  }
-
-  .achievement-pop {
-    animation: achievement-pop 500ms ease-out;
-  }
-
-  .toast-in {
-    animation: toast-in 350ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 

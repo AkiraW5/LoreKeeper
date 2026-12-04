@@ -294,10 +294,10 @@ export default function Dashboard() {
                   )}
                 </div>
               )) : (
-                <div className="col-span-full bg-gradient-to-r from-dark-900 via-dark-800 to-dark-900" />
+                <div className="col-span-full bg-linear-to-r from-dark-900 via-dark-800 to-dark-900" />
               )}
             </div>
-            <div className="absolute inset-0 bg-gradient-to-b from-dark-950/75 via-dark-950/70 to-dark-950/95" />
+            <div className="absolute inset-0 bg-linear-to-b from-dark-950/75 via-dark-950/70 to-dark-950/95" />
 
             <div className="relative z-10 h-full px-6 py-8 md:px-10 md:py-10 flex flex-col justify-center">
               <p className="text-xs uppercase tracking-[0.25em] text-dark-300">Sua Jornada</p>
@@ -344,7 +344,7 @@ export default function Dashboard() {
                     <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
                       {activeYear.games.slice(0, 6).map((g: any) => (
                         <div key={g.id} className="group">
-                          <div className="aspect-[2/3] rounded-lg overflow-hidden bg-dark-800 border border-dark-700/70">
+                          <div className="aspect-2/3 rounded-lg overflow-hidden bg-dark-800 border border-dark-700/70">
                             {g.cover_url ? (
                               <img src={g.cover_url} alt={g.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                             ) : (
@@ -363,7 +363,7 @@ export default function Dashboard() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-dark-700/60 bg-gradient-to-r from-dark-900/90 via-dark-800/70 to-dark-900/90 p-4 flex items-center justify-between gap-4">
+          <section className="rounded-2xl border border-dark-700/60 bg-linear-to-r from-dark-900/90 via-dark-800/70 to-dark-900/90 p-4 flex items-center justify-between gap-4">
             <div>
               <p className="text-xs uppercase tracking-wider text-dark-400">Transição</p>
               <p className="text-sm text-dark-200 mt-1">E fora dos jogos... seu universo de mídias também conta uma história.</p>
@@ -423,7 +423,7 @@ export default function Dashboard() {
 
       {activeTab === 'media' && (
         <>
-          <section className="relative overflow-hidden rounded-3xl border border-dark-700/60 min-h-[220px] bg-gradient-to-r from-blue-950/50 via-cyan-950/30 to-indigo-950/50">
+          <section className="relative overflow-hidden rounded-3xl border border-dark-700/60 min-h-[220px] bg-linear-to-r from-blue-950/50 via-cyan-950/30 to-indigo-950/50">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.25),transparent_50%),radial-gradient(circle_at_80%_60%,rgba(99,102,241,0.22),transparent_45%)]" />
             <div className="relative z-10 h-full px-6 py-8 md:px-10 md:py-10 flex flex-col justify-center">
               <p className="text-xs uppercase tracking-[0.25em] text-dark-300">Universo de Mídias</p>
@@ -438,7 +438,7 @@ export default function Dashboard() {
               <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
                 {stats.mediaRecent.map((item) => (
                   <article key={item.id} className="group">
-                    <div className="aspect-[2/3] rounded-lg overflow-hidden bg-dark-800 border border-dark-700/70 relative">
+                    <div className="aspect-2/3 rounded-lg overflow-hidden bg-dark-800 border border-dark-700/70 relative">
                       {item.cover_url ? (
                         <img src={item.cover_url} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                       ) : (

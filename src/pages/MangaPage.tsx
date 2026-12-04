@@ -90,13 +90,13 @@ export default function MangaPage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {filtered.map(item => (
             <article key={item.id} className="group bg-dark-800/50 border border-dark-700/50 rounded-xl overflow-hidden hover:border-accent-500/40 transition-all duration-200">
-              <div className="aspect-[2/3] bg-dark-700 overflow-hidden relative">
+              <div className="aspect-2/3 bg-dark-700 overflow-hidden relative">
                 {item.cover_url ? (
                   <img src={item.cover_url} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-dark-500 text-xs">Sem capa</div>
                 )}
-                <span className={`badge border text-[10px] absolute top-2 left-2 ${getStatusColor(item.status)} bg-dark-950/85 border-dark-500/70 shadow-md backdrop-blur-sm`}>{item.status}</span>
+                <span className={`badge border text-[10px] absolute top-2 left-2 ${getStatusColor(item.status)} bg-dark-950/85 border-dark-500/70 shadow-md backdrop-blur-xs`}>{item.status}</span>
                 {item.rating && (
                   <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-dark-950/90 border border-dark-500/60 shadow-md text-xs font-bold">
                     <span className={getRatingColor(item.rating)}>{item.rating}</span>
@@ -133,8 +133,8 @@ export default function MangaPage() {
                 )}
 
                 <div className="mt-2 flex items-center justify-end gap-1">
-                  <button onClick={() => openEdit(item)} className="p-1.5 rounded hover:bg-dark-700" title="Editar"><Edit3 size={13} className="text-dark-400 hover:text-accent-400" /></button>
-                  <button onClick={() => setDeleteTarget(item)} className="p-1.5 rounded hover:bg-dark-700" title="Excluir"><Trash2 size={13} className="text-dark-400 hover:text-red-400" /></button>
+                  <button onClick={() => openEdit(item)} className="p-1.5 rounded-sm hover:bg-dark-700" title="Editar"><Edit3 size={13} className="text-dark-400 hover:text-accent-400" /></button>
+                  <button onClick={() => setDeleteTarget(item)} className="p-1.5 rounded-sm hover:bg-dark-700" title="Excluir"><Trash2 size={13} className="text-dark-400 hover:text-red-400" /></button>
                 </div>
               </div>
             </article>

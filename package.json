@@ -19,10 +19,10 @@
   "dependencies": {
     "date-fns": "^4.1.0",
     "electron-updater": "^6.8.11",
-    "lucide-react": "^1.80.0",
+    "lucide-react": "^1.86.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "recharts": "^3.11.1",
+    "recharts": "^3.11.3",
     "sql.js": "^1.17.0"
   },
   "devDependencies": {
